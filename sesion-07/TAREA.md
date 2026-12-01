@@ -137,7 +137,7 @@ Si le falta uno, pregúntele por esa categoría (por ejemplo: `¿Qué campos de 
    ```
 
    ```text
-   Corrige los hallazgos de seguridad de docs/sdlc/simulador-credito-consumo/seguridad.md en src/simulador_credito/adaptadores/clientes_http.py. Esta corrección no tiene pasos en plan.md: la lista de abajo es el plan y la decidí yo, dueño del código. Prueba primero, en tests/test_clientes_http.py y sin llamar a la red: 1) el token se lee solo de la variable de entorno SVC_CLIENTES_TOKEN, sin valor por defecto; 2) json.loads en vez de eval; 3) el log solo con el id del cliente; 4) TLS verificado; 5) el id del cliente se valida con el formato del catálogo antes de armar la URL. No toques .env ni rediseñes la integración.
+   Corrige los hallazgos de seguridad de docs/sdlc/simulador-credito-consumo/seguridad.md en src/simulador_credito/adaptadores/clientes_http.py. Esta corrección no tiene pasos en plan.md: la lista de abajo es el plan y la decidí yo, dueño del código. Son 5 puntos y los cinco son obligatorios. Para cada punto, primero una prueba en tests/test_clientes_http.py que se llame test_punto_<n>_... (sin llamar a la red) y después el cambio: 1) el token se lee solo de la variable de entorno SVC_CLIENTES_TOKEN, sin valor por defecto; si falta, error claro; 2) json.loads en vez de eval; 3) el log solo con el id del cliente, sin nombre ni montos; 4) TLS verificado: nada de _create_unverified_context; 5) id_cliente se valida antes de armar la URL con el formato CLI- + 3 letras mayúsculas + - + 4 dígitos (como CLI-SIN-0001); si no cumple, ValueError sin llamar al servicio. No toques .env ni rediseñes la integración. Al terminar, muéstrame una tabla: punto, prueba que lo cubre y línea del código que cambió.
    ```
 
    En Copilot: el botón **Corregir los hallazgos de seguridad** del agente Seguridad.
@@ -146,8 +146,10 @@ Si le falta uno, pregúntele por esa categoría (por ejemplo: `¿Qué campos de 
 
    ```bash
    /exit
+   python -m pytest tests/test_clientes_http.py -v   # una prueba test_punto_1 a test_punto_5: si falta una, pídasela
    python -m pytest -q
    python herramientas/buscar_secretos.py       # OK
+   git restore .vscode/settings.json            # VS Code lo cambia solo: no va en el commit
    git add -A
    git commit -m "Corrige la seguridad del adaptador de svc-clientes: sin secretos, sin eval y sin datos restringidos en el log"
    ```
@@ -177,11 +179,11 @@ git push -u origin correccion/simulador-credito-consumo-seguridad
 
 En GitHub, **Compare & pull request**:
 
-- **Título:** `Corrige la seguridad del adaptador de svc-clientes (politicas.seguridad)`.
+- **Título:** `Corrige la seguridad del adaptador de svc-clientes (politicas.seguridad)`. Con más de un commit, GitHub propone el nombre de la rama (`Correccion/simulador credito…`): cámbielo.
 - **Plantilla:** caso, rama, etapa (corrección); marque solo lo que sea verdad.
 - **Comentario:** pegue la sección 7 de `seguridad.md`.
 
-Sin bloqueantes en la última ronda: cambie `Estado` de `seguridad.md` a `aprobado` con su nombre, commit, `git push` y **Merge pull request**. Luego: `git switch main && git pull`.
+**La última ronda de `seguridad.md` debe ser la de después de corregir.** La primera ronda dice "no puede fusionarse": si no hizo la revisión cruzada (paso 6), corra otra vez `/seguridad simulador-credito-consumo` (mejor en el otro asistente) para que agregue la ronda que confirma la corrección. Sin bloqueantes en esa última ronda: cambie `Estado` de `seguridad.md` a `aprobado` con su nombre, commit, `git push` y **Merge pull request**. Luego: `git switch main && git pull`.
 
 ---
 
