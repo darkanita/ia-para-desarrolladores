@@ -1,0 +1,10 @@
+# Dueños del cerebro del equipo (politicas.gobierno): GitHub les pide revisión en cada pull request que toque estos archivos.
+# Cambie @su-usuario por su usuario de GitHub (o el del líder técnico) y quite el # de cada línea.
+# /AGENTS.md            @su-usuario
+# /CLAUDE.md            @su-usuario
+# /banco.yaml           @su-usuario
+# /CHANGELOG.md         @su-usuario
+# /.claude/             @su-usuario
+# /.github/             @su-usuario
+# /.githooks/           @su-usuario
+# /herramientas/        @su-usuario

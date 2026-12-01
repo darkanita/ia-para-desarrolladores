@@ -11,4 +11,4 @@ Cada caso de uso tiene su carpeta `docs/sdlc/<caso>/` con un archivo por etapa. 
 | 4b. Pruebas | `pruebas.md` (evidencia, no se aprueba) | `/pruebas` (agente verificador) | — |
 | 5. Revisión | `revision.md` | `/revisar` (agente revisor), en el pull request | Dueño del código |
 | 5b. Seguridad | `seguridad.md` | `/seguridad` (agente seguridad; mejor con el otro asistente) | Dueño del código |
-| 6. Entrega | solicitud `CAMB-####` | `crear_solicitud_cambio` (sesión 8) | Gestor de cambios |
+| 6. Entrega | `entrega.md` con la solicitud `CAMB-####` | `/entrega` con la herramienta `crear_solicitud_cambio` | Gestor de cambios |

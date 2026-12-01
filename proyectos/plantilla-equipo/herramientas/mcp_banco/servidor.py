@@ -6,6 +6,7 @@ Expone herramientas que leen banco.yaml (no salen a internet ni tocan datos real
   - catalogo_servicios  las APIs internas ficticias que ya existen y su contrato             · sesión 3
   - validar_nombre      revisa que un nombre cumpla las convenciones del banco               · sesión 4
   - datos_sinteticos    genera datos de prueba sintéticos con la forma del catálogo o del producto · sesión 6
+  - crear_solicitud_cambio  pide el número CAMB-#### si el caso cumple los requisitos de entrega       · sesión 8
 
 Claude Code lo arranca desde .mcp.json y Copilot desde .vscode/mcp.json. Habla MCP por
 entrada y salida estándar (JSON-RPC 2.0, un mensaje por línea). Solo necesita PyYAML: el
@@ -18,15 +19,27 @@ Uso:
 """
 from __future__ import annotations
 
+import os
 import json
 import sys
 import unicodedata
 from pathlib import Path
 from typing import Any, Callable
 
-RAIZ = Path(__file__).resolve().parents[2]
+def _raiz_proyecto() -> Path:
+    """La raíz del repositorio: la de este archivo si tiene banco.yaml; si no (empaquetado en un plugin), la del proyecto."""
+    propia = Path(__file__).resolve().parents[2]
+    if (propia / "banco.yaml").exists():
+        return propia
+    for candidata in (os.environ.get("CLAUDE_PROJECT_DIR"), os.getcwd()):
+        if candidata and (Path(candidata) / "banco.yaml").exists():
+            return Path(candidata).resolve()
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
+
+
+RAIZ = _raiz_proyecto()
 BANCO = RAIZ / "banco.yaml"
-NOMBRE, VERSION = "banco-orquidea", "1.2.0"
+NOMBRE, VERSION = "banco-orquidea", "1.3.0"
 PROTOCOLOS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 
 
@@ -252,6 +265,58 @@ def datos_sinteticos(fuente: str = "", cantidad: str = "5", semilla: str = "1", 
             + json.dumps(registros, ensure_ascii=False, indent=1))
 
 
+def _estado(archivo: Path) -> str:
+    """Lee el Estado de un artefacto (la fila '| Estado | ... |' o la línea 'Estado: ...')."""
+    import re
+
+    if not archivo.exists():
+        return "no existe"
+    m = re.search(r"\|\s*Estado\s*\|\s*([^|\n]+)\|", archivo.read_text(encoding="utf-8", errors="replace")) or \
+        re.search(r"^\**Estado\**\s*:\s*(.+)$", archivo.read_text(encoding="utf-8", errors="replace"), re.M | re.I)
+    return normalizar(m.group(1)) if m else "sin estado"
+
+
+def crear_solicitud_cambio(caso: str = "", resumen: str = "", riesgo: str = "", pull_request: str = "") -> str:
+    """Pide al gestor de cambios (ficticio) un número CAMB-#### si el caso cumple los requisitos de entrega."""
+    import re
+
+    banco = cargar_banco()
+    ciclo = banco.get("ciclo", {})
+    cambios = banco.get("gestion_cambios", {})
+    carpeta_sdlc = RAIZ / ciclo.get("carpeta_artefactos", "docs/sdlc")
+    casos = sorted(p.name for p in carpeta_sdlc.glob("*") if p.is_dir())
+    if not caso or not (carpeta_sdlc / caso).is_dir():
+        return f"Indique el caso (carpeta de {carpeta_sdlc.name}): {', '.join(casos) or 'no hay casos'}."
+    niveles = cambios.get("niveles_riesgo", ["bajo", "medio", "alto"])
+    if normalizar(riesgo) not in niveles:
+        criterios = cambios.get("criterios_riesgo", {})
+        return "Indique el riesgo: " + "; ".join(f"{n}: {criterios.get(n, '')}" for n in niveles)
+    if len(resumen.strip()) < 15:
+        return "Escriba un resumen del cambio de al menos una frase: qué entra y por qué."
+    if not re.search(r"(pull/\d+|#\d+|^\d+$)", pull_request.strip()):
+        return "Indique el pull request fusionado (número o enlace): el CAMB se pide sobre lo que ya pasó la revisión y la CI."
+
+    faltan = []
+    for artefacto in ciclo.get("requisitos_entrega", ["intent.md", "spec.md", "plan.md", "revision.md"]):
+        estado = _estado(carpeta_sdlc / caso / artefacto)
+        if not estado.startswith("aprobad"):
+            faltan.append(f"{artefacto} ({estado.replace('_', ' ')}; lo aprueba: {ciclo.get('aprobaciones', {}).get(artefacto, 'su dueño')})")
+    if faltan:
+        return ("No se puede pedir el CAMB todavía. Falta aprobar: " + "; ".join(faltan) +
+                ". Una persona cambia el Estado a aprobado, en un pull request, y se vuelve a pedir.")
+
+    usados = [int(n) for e in carpeta_sdlc.glob("*/entrega.md")
+              for n in re.findall(r"CAMB-(\d{4})", e.read_text(encoding="utf-8", errors="replace"))]
+    numero = f"CAMB-{max(usados + [1000]) + 1:04d}"
+    aprobaciones = "dos aprobaciones del gestor de cambios" if normalizar(riesgo) == "alto" else "una aprobación del gestor de cambios"
+    return json.dumps({
+        "solicitud": numero, "estado": "registrada (pendiente de aprobación)", "caso": caso,
+        "riesgo": normalizar(riesgo), "pull_request": pull_request.strip(), "resumen": resumen.strip(),
+        "requiere": aprobaciones, "aprueba": ciclo.get("aprobaciones", {}).get("solicitud_cambio", "Gestor de cambios"),
+        "siguiente_paso": f"Escriba docs/sdlc/{caso}/entrega.md con este número (skill /entrega) y súbalo en un pull request.",
+    }, ensure_ascii=False, indent=1)
+
+
 HERRAMIENTAS: dict[str, tuple[Callable[..., str], str, dict[str, Any]]] = {
     "glosario": (glosario,
                  "Define un término de negocio del Banco Orquídea (por ejemplo GMF, tasa E.A., usura, capacidad de pago). "
@@ -280,6 +345,14 @@ HERRAMIENTAS: dict[str, tuple[Callable[..., str], str, dict[str, Any]]] = {
                           "cantidad": {"type": "integer", "description": "Cuántos registros (1 a 50). Por defecto 5"},
                           "semilla": {"type": "integer", "description": "Misma semilla, mismos datos. Por defecto 1"},
                           "incluir_bordes": {"type": "boolean", "description": "Solo credito_consumo: agrega casos en el límite y fuera de él"}}),
+    "crear_solicitud_cambio": (crear_solicitud_cambio,
+                               "Pide al gestor de cambios (ficticio) el número CAMB-#### para entregar un caso. Revisa que "
+                               "intent, spec, plan, revision y seguridad estén aprobados y que haya un pull request fusionado; "
+                               "si falta algo, dice qué. Úsela en la etapa de entrega (skill /entrega), no antes.",
+                               {"caso": {"type": "string", "description": "La carpeta del caso en docs/sdlc"},
+                                "resumen": {"type": "string", "description": "Qué entra y por qué, en una o dos frases"},
+                                "riesgo": {"type": "string", "enum": ["bajo", "medio", "alto"], "description": "Según gestion_cambios.criterios_riesgo"},
+                                "pull_request": {"type": "string", "description": "Número o enlace del pull request fusionado"}}),
 }
 
 

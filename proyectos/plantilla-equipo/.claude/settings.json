@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/herramientas/hooks/proteger.py\"",
+            "command": "python -m herramientas.hooks.proteger",
             "timeout": 30
           }
         ]
@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/herramientas/hooks/verificar_cambio.py\"",
+            "command": "python -m herramientas.hooks.verificar_cambio",
             "timeout": 120
           }
         ]

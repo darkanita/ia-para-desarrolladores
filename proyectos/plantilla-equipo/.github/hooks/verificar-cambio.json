@@ -3,7 +3,7 @@
     "PostToolUse": [
       {
         "type": "command",
-        "command": "python herramientas/hooks/verificar_cambio.py",
+        "command": "python -m herramientas.hooks.verificar_cambio",
         "timeout": 120
       }
     ]

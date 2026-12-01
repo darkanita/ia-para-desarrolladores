@@ -55,6 +55,12 @@ def main() -> int:
     else:
         reportar(FALTA, "Asistente", "no se encontró Claude Code, Copilot CLI ni VS Code")
 
+    try:
+        activados = json.loads((RAIZ / ".claude" / "settings.json").read_text(encoding="utf-8")).get("enabledPlugins") or {}
+    except (OSError, ValueError):
+        activados = {}
+    plugin = next((n for n, si in activados.items() if si and n.startswith("cerebro")), "")
+
     print("\n2. Repositorio")
     reportar(OK if (RAIZ / ".git").exists() else FALTA, "Repositorio git", "",
              "Ejecute: git init && git add . && git commit -m \"Inicio\"")
@@ -78,18 +84,32 @@ def main() -> int:
                           (".claude/skills/seguridad/SKILL.md", "skill /seguridad (sesión 7)"),
                           ("herramientas/hooks/proteger.py", "hook de seguridad (sesión 7)"),
                           (".github/hooks/proteger.json", "hook de seguridad de Copilot (sesión 7)"),
-                          ("herramientas/buscar_secretos.py", "búsqueda de secretos (sesión 7)")]:
+                          ("herramientas/buscar_secretos.py", "búsqueda de secretos (sesión 7)"),
+                          ("herramientas/validar_convenciones.py", "convenciones de rama y commit (sesión 8)"),
+                          (".githooks/commit-msg", "hook de git del equipo (sesión 8)"),
+                          (".github/workflows/equipo.yml", "CI del equipo (sesión 8)"),
+                          (".claude/skills/entrega/SKILL.md", "skill /entrega (sesión 8)"),
+                          ("CHANGELOG.md", "versiones del cerebro (sesión 8)")]:
         existe = (RAIZ / archivo).exists()
+        if not existe and plugin and archivo.startswith((".claude/agents/", ".claude/skills/", ".claude/settings.json")):
+            reportar(AVISO, archivo, f"lo trae el plugin {plugin}", "Compruebe en claude con /plugin que está instalado")
+            continue
         reportar(OK if existe else FALTA, archivo, para if existe else "no existe",
                  "Actualice el repositorio: desde la carpeta del curso, bash proyectos/poner_al_dia.sh <su repo>")
+    ganchos = comando("git", "config", "core.hooksPath")
+    reportar(OK if ganchos == ".githooks" else AVISO, "Hooks de git activos (sesión 8)", ganchos or "no activados",
+             "Actívelos una vez: git config core.hooksPath .githooks")
     remoto = comando("git", "remote", "get-url", "origin")
     reportar(OK if remoto else AVISO, "Remoto en GitHub (sesión 5)", remoto or "sin remoto 'origin'",
              "Cree un repositorio privado en GitHub y ejecute: git remote add origin <url> && git push -u origin main")
     rama = comando("git", "branch", "--show-current")
     reportar(OK if rama and rama != "main" else AVISO, "Rama de trabajo", rama or "?",
              "Trabaje en una rama: git switch -c funcionalidad/<caso>-<descripcion>")
-    sincronizadas = subprocess.run([sys.executable, str(RAIZ / "herramientas" / "sincronizar_skills.py"), "--verificar"],
-                                   capture_output=True, text=True).returncode == 0
+    if plugin and not (RAIZ / ".claude" / "skills").exists():
+        sincronizadas = True
+    else:
+        sincronizadas = subprocess.run([sys.executable, str(RAIZ / "herramientas" / "sincronizar_skills.py"), "--verificar"],
+                                       capture_output=True, text=True).returncode == 0
     reportar(OK if sincronizadas else FALTA, "Skills y reglas para Copilot", ".github/skills e instructions",
              "Ejecute: python herramientas/sincronizar_skills.py")
     casos = sorted(p.parent.name for p in (RAIZ / "docs" / "sdlc").glob("*/intent.md"))
@@ -105,7 +125,7 @@ def main() -> int:
     try:
         ajustes = json.loads((RAIZ / ".claude" / "settings.json").read_text(encoding="utf-8"))
         antes = json.dumps(ajustes.get("hooks", {}).get("PreToolUse", []))
-        protegido = "proteger.py" in antes and bool(ajustes.get("permissions", {}).get("deny"))
+        protegido = ("proteger" in antes or bool(plugin)) and bool(ajustes.get("permissions", {}).get("deny"))
     except (OSError, ValueError):
         protegido = False
     reportar(OK if protegido else FALTA, "Bloqueos de seguridad (sesión 7)", "hook proteger.py y permisos denegados" if protegido else "no configurados",

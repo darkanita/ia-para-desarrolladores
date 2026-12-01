@@ -7,6 +7,13 @@ banco:
   ficticio: true
   moneda: COP
 
+# El cerebro del equipo (este repositorio de reglas, agentes, skills y hooks) tiene versión (sesión 8).
+cerebro:
+  nombre: cerebro-equipo
+  version: "6.0.0"            # semver: mayor si rompe la forma de trabajar, menor si suma una pieza, parche si corrige
+  dueno: "Líder técnico del equipo"
+  cambios: CHANGELOG.md
+
 productos:
   credito_consumo:
     tasa_maxima_ea: 0.26            # tasa efectiva anual máxima permitida (valor de ejemplo)
@@ -40,6 +47,8 @@ convenciones:
   dependencias_aprobadas: [pytest, pytest-cov, streamlit, fastapi, pydantic, pyyaml]
   paquetes_de_framework: [streamlit, fastapi, pydantic, flask, django, sqlalchemy, requests, httpx]   # prohibidos en dominio
   ramas: "<tipo>/<caso>-<descripcion-corta>, en minúsculas con guiones; tipos: funcionalidad, correccion, pruebas, documentacion"
+  tipos_rama: [funcionalidad, correccion, pruebas, documentacion]
+  longitud_maxima_titulo: 100       # commits y títulos de pull request
   commits: "Una línea en español que dice qué cambió y por qué, citando RF/RN cuando aplique: 'Corrige el borde de endeudamiento (RN-05)'"
   pull_requests: "Título: una línea en español con el formato de convenciones.commits (qué entra a main y por qué, citando RF/RN): 'Corrige el veredicto de endeudamiento (RN-05)'. Nunca el nombre de la rama. Descripción: la plantilla .github/pull_request_template.md completa."
   rama_principal: main
@@ -48,7 +57,7 @@ convenciones:
 
 ciclo:
   carpeta_artefactos: docs/sdlc
-  artefactos: [intent.md, spec.md, plan.md, pruebas.md, revision.md, seguridad.md]
+  artefactos: [intent.md, spec.md, plan.md, pruebas.md, revision.md, seguridad.md, entrega.md]
   aprobaciones:
     intent.md: "Dueño del producto"
     spec.md: "Dueño del producto"
@@ -56,10 +65,15 @@ ciclo:
     revision.md: "Dueño del código"
     seguridad.md: "Dueño del código (sin hallazgos bloqueantes abiertos)"
     solicitud_cambio: "Gestor de cambios (riesgo alto: dos aprobaciones)"
+  requisitos_entrega: [intent.md, spec.md, plan.md, revision.md, seguridad.md]   # aprobados antes de pedir el CAMB
 
 gestion_cambios:
   formato_id: "CAMB-####"
   niveles_riesgo: [bajo, medio, alto]
+  criterios_riesgo:
+    bajo: "Cambio interno sin datos de clientes ni reglas de negocio nuevas; se revierte con un commit"
+    medio: "Cambia una regla de negocio o un contrato interno; afecta a un solo servicio"
+    alto: "Toca datos restringidos, dinero o seguridad, o afecta a varios servicios"
 
 # Lo que los hooks de seguridad bloquean ANTES de que el agente actúe (sesión 7).
 # Lo leen herramientas/hooks/proteger.py y herramientas/buscar_secretos.py.
@@ -123,6 +137,14 @@ politicas:
       - "El agente no lee archivos de secretos, no trabaja directo en main y no ejecuta comandos destructivos: lo bloquean los hooks de proteccion."
       - "Revisión cruzada: lo que escribió un asistente lo revisa en seguridad otro agente, otro modelo u otra persona."
       - "Un secreto que llegó al repositorio se considera expuesto: se rota, no basta con borrarlo."
+  gobierno:
+    resumen: "El cerebro del equipo se versiona, se revisa y se comparte como cualquier código."
+    reglas:
+      - "AGENTS.md, banco.yaml, .claude/, .github/ (agentes, skills, hooks, instrucciones, flujos) y herramientas/ cambian solo por pull request revisado por su dueño (.github/CODEOWNERS)."
+      - "Cada cambio del cerebro sube cerebro.version (semver) y se anota en CHANGELOG.md."
+      - "Una regla que puede verificarse se vuelve hook o CI; una que no, queda como instrucción y se revisa."
+      - "El cerebro se comparte empaquetado como plugin con versión; los repositorios que lo usan saben qué versión tienen."
+      - "La CI del pull request corre lo mismo que los hooks: pruebas, capas, secretos y convenciones."
   nombres:
     resumen: "Español y snake_case en el código; los servicios se llaman svc-<dominio>."
     reglas:

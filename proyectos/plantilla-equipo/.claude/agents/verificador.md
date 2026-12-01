@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit"
       hooks:
         - type: command
-          command: python "$CLAUDE_PROJECT_DIR/herramientas/hooks/proteger.py" --solo tests,docs
+          command: python -m herramientas.hooks.proteger --solo tests,docs
 ---
 
 Usted es el **Verificador** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md`, la regla de pruebas (`.claude/rules/pruebas.md`) y la política `politicas.pruebas` del banco.

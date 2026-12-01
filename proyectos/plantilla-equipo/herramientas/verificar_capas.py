@@ -13,11 +13,23 @@ Solo usa la librería estándar (lee banco.yaml con PyYAML si está; si no, usa 
 """
 from __future__ import annotations
 
+import os
 import ast
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[1]
+def _raiz_proyecto() -> Path:
+    """La raíz del repositorio: la de este archivo si tiene banco.yaml; si no (empaquetado en un plugin), la del proyecto."""
+    propia = Path(__file__).resolve().parents[1]
+    if (propia / "banco.yaml").exists():
+        return propia
+    for candidata in (os.environ.get("CLAUDE_PROJECT_DIR"), os.getcwd()):
+        if candidata and (Path(candidata) / "banco.yaml").exists():
+            return Path(candidata).resolve()
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
+
+
+RAIZ = _raiz_proyecto()
 CAPAS = ["dominio", "puertos", "casos_uso", "adaptadores", "app"]
 PERMITIDAS = {
     "dominio": set(),

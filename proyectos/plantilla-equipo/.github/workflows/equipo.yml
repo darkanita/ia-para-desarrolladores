@@ -1,0 +1,46 @@
+# CI del equipo (sesión 8): en cada pull request corre lo mismo que los hooks, pero en GitHub y para todos.
+name: Equipo
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0               # la historia completa, para buscar secretos en commits viejos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias (solo las aprobadas en banco.yaml)
+        run: |
+          python -m pip install --quiet pytest pytest-cov pyyaml
+          if [ -f requirements.txt ]; then python -m pip install --quiet -r requirements.txt; fi
+          for paquete in streamlit fastapi pydantic; do
+            if grep -rqsE "^(import|from) $paquete" src tests; then python -m pip install --quiet "$paquete"; fi
+          done
+      - name: Convenciones (rama y título del pull request)
+        if: github.event_name == 'pull_request'
+        env:                            # nunca ${{ }} dentro de run: el título lo escribe cualquiera (inyección)
+          RAMA: ${{ github.head_ref }}
+          TITULO: ${{ github.event.pull_request.title }}
+        run: python herramientas/validar_convenciones.py --rama "$RAMA" --titulo "$TITULO"
+      - name: Pruebas
+        run: |
+          if [ -d tests ]; then python -m pytest -q; else echo "Sin carpeta tests/ todavía"; fi
+      - name: Regla de capas
+        run: |
+          if [ -d src ]; then python herramientas/verificar_capas.py; else echo "Sin carpeta src/ todavía"; fi
+      - name: Secretos
+        run: python herramientas/buscar_secretos.py
+      - name: Skills y reglas sincronizadas para Copilot
+        run: |
+          if [ -d .claude/skills ]; then python herramientas/sincronizar_skills.py --verificar; else echo "Las skills vienen del plugin"; fi

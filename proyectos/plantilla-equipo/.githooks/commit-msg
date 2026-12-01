@@ -1,0 +1,12 @@
+#!/bin/sh
+# Hook de git del equipo (sesión 8): valida el mensaje de commit contra convenciones.commits de banco.yaml.
+# Se activa una vez por repositorio:  git config core.hooksPath .githooks
+PY=$(command -v python || command -v python3 || command -v py)
+if [ -z "$PY" ]; then
+  echo "Hook commit-msg: no encontré Python; no se validó el mensaje (abra la terminal con el entorno del curso)." >&2
+  exit 0
+fi
+"$PY" herramientas/validar_convenciones.py --mensaje-archivo "$1" || {
+  echo "Commit rechazado por el hook commit-msg del equipo. Escriba el mensaje otra vez." >&2
+  exit 1
+}

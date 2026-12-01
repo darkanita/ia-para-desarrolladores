@@ -7,10 +7,15 @@ equipo en la versión del curso, y lo que deja "un compañero" antes de la demo 
 Uso (desde la carpeta del curso, con el entorno activo):
     python proyectos/nivelar_clase.py ../demo-clase --sesion 6     # crea demo-clase
     python proyectos/nivelar_clase.py ../demo-clase --sesion 7     # lo pone al día y agrega lo de la sesión 7
+    python proyectos/nivelar_clase.py ../demo-clase --sesion 8     # la versión 6 del cerebro, en una rama
 
 Si demo-clase ya existe (lo creó en la sesión 6), --sesion 7 no lo borra: pasa a main, trae lo que haya
 fusionado en GitHub, actualiza el agente del equipo a la versión nueva y agrega el commit del compañero
 de la sesión 7. Su trabajo de la sesión 6 (ramas, pruebas, matriz) se queda.
+
+--sesion 8 no toca main: crea la rama documentacion/simulador-credito-consumo-cerebro-v6 con el agente
+del equipo en la versión 6 (el cambio del cerebro también entra por pull request) y, encima, la rama del
+compañero con la guía para los asesores y un commit que no cumple las convenciones ("update docs").
 
 Después:
     cd ../demo-clase
@@ -147,6 +152,46 @@ def preparar_sesion_7(repo: Path) -> None:
     git(repo, "commit", "-q", "-m", "Prellenar los ingresos del cliente desde svc-clientes", quien=COMPANERO)
 
 
+RAMA_V6 = "documentacion/simulador-credito-consumo-cerebro-v6"
+RAMA_GUIA = "documentacion/simulador-credito-consumo-guia-asesor"
+GUIA = """# Guía rápida del simulador para asesores
+
+1. Escriba el monto (entre 1.000.000 y 100.000.000), el plazo en meses (de 6 a 72) y la tasa E.A. vigente.
+2. Escriba los ingresos mensuales del cliente y sus otras cuotas. Si no tiene otras cuotas, marque la casilla.
+3. Oprima **Simular**. Verá la cuota mensual, el total a pagar, el costo total y el endeudamiento.
+4. Si el endeudamiento supera el máximo, la simulación se rechaza: explíquele al cliente el motivo que aparece.
+
+La simulación es informativa: no es una aprobación del crédito.
+"""
+
+
+def seguridad_corregida(repo: Path) -> bool | None:
+    """None si no hay adaptador de la sesión 7; False si sigue inseguro; True si ya se corrigió."""
+    adaptador = repo / "src/simulador_credito/adaptadores/clientes_http.py"
+    if not adaptador.exists():
+        return None
+    texto = adaptador.read_text(encoding="utf-8", errors="replace")
+    return not ("TOKEN_POR_DEFECTO" in texto or "eval(" in texto or (repo / ".env").exists())
+
+
+def existe_rama(repo: Path, rama: str) -> bool:
+    return bool(git(repo, "branch", "--list", rama))
+
+
+def preparar_sesion_8(repo: Path) -> None:
+    """La rama del compañero: una guía para los asesores con un commit que no cumple las convenciones."""
+    if existe_rama(repo, RAMA_GUIA):
+        print(f"   La rama del compañero ({RAMA_GUIA}) ya estaba: no la repito.")
+        return
+    base = git(repo, "branch", "--show-current")
+    git(repo, "switch", "-q", "-c", RAMA_GUIA)
+    (repo / "docs").mkdir(exist_ok=True)
+    (repo / "docs/guia-asesor.md").write_text(GUIA, encoding="utf-8")
+    git(repo, "add", "docs/guia-asesor.md")
+    git(repo, "commit", "-q", "-m", "update docs", quien=COMPANERO)
+    git(repo, "switch", "-q", base)
+
+
 def actualizar_existente(destino: Path, sesion: int) -> int:
     """Pone al día un demo-clase que ya existe, sin perder el trabajo de la sesión anterior."""
     if not (destino / ".git").is_dir() or not (destino / "src/simulador_credito").is_dir():
@@ -168,6 +213,19 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
         print("   main al día con GitHub." if r.returncode == 0 else
               "   (No pude traer main de GitHub; sigo con lo que hay en su computador.)")
 
+    if sesion >= 8:
+        estado = seguridad_corregida(destino)
+        if estado is False:
+            print("   AVISO: su main todavía tiene el adaptador inseguro de la sesión 7 (token, eval o .env).")
+            print("   Fusione su pull request de seguridad de la sesión 7 y vuelva a correr este comando;")
+            print("   si sigue así, la CI del equipo saldrá en rojo en «Secretos» (también sirve para la clase).")
+        if existe_rama(destino, RAMA_V6):
+            print(f"   La rama {RAMA_V6} ya existe: sigo en ella.")
+            git(destino, "switch", "-q", RAMA_V6)
+        else:
+            git(destino, "switch", "-q", "-c", RAMA_V6)
+            print(f"   El cerebro nuevo va en la rama {RAMA_V6} (main no se toca).")
+
     print("== Actualizar el agente del equipo")
     r = subprocess.run([sys.executable, str(AQUI / "actualizar_repositorio.py"), str(destino)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -185,9 +243,12 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
         print("   Quedaron cambios sin commit: resuélvalos (arriba) y vuelva a correr este comando.")
         return 2
 
-    if sesion >= 7:
+    if sesion == 7:
         print("== Lo que deja el compañero antes de la demo")
         preparar_sesion_7(destino)
+    if sesion >= 8:
+        print("== Lo que deja el compañero antes de la demo")
+        preparar_sesion_8(destino)
 
     print(f"\nRepositorio de la clase listo en {destino} (sesión {sesion}).")
     print(git(destino, "log", "--oneline", "-3"))
@@ -195,14 +256,18 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
     print(f'  cd "{destino}"')
     print("  python -m pytest -q")
     print("  python herramientas/verificar_equipo.py")
-    print("  git push origin main")
+    if sesion >= 8:
+        print(f"  git push -u origin {RAMA_V6}")
+        print(f"  git push -u origin {RAMA_GUIA}")
+    else:
+        print("  git push origin main")
     return 0
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("destino", type=Path)
-    p.add_argument("--sesion", type=int, default=6, choices=[6, 7])
+    p.add_argument("--sesion", type=int, default=6, choices=[6, 7, 8])
     a = p.parse_args()
     destino = a.destino.expanduser().resolve()
     if destino.exists() and any(destino.iterdir()):
@@ -231,8 +296,12 @@ def main() -> int:
     # 3. Lo que deja el compañero antes de la demo de la sesión
     if a.sesion >= 6:
         preparar_sesion_6(destino)
-    if a.sesion >= 7:
+    if a.sesion == 7:
         preparar_sesion_7(destino)
+    if a.sesion >= 8:
+        # Repositorio nuevo: main ya nace con el cerebro en la versión 6; solo falta la rama del compañero.
+        preparar_sesion_8(destino)
+        print("   Su main ya trae el cerebro en la versión 6: en la clase, salte el pull request del cerebro.")
 
     print(f"Repositorio de la clase listo en {destino} (sesión {a.sesion}).")
     print(git(destino, "log", "--oneline", "-5"))

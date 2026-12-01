@@ -1,0 +1,20 @@
+#!/bin/sh
+# Hook de git del equipo (sesión 8): antes de cada push, no deja subir directo a main y valida el nombre de la rama.
+# Se activa una vez por repositorio:  git config core.hooksPath .githooks
+# El primer push de main a un repositorio vacío sí se permite (es crearlo).
+PY=$(command -v python || command -v python3 || command -v py)
+error=0
+while read -r ref_local sha_local ref_remota sha_remota; do
+  rama_remota=${ref_remota#refs/heads/}
+  case "$sha_remota" in *[!0]*) nueva=0 ;; *) nueva=1 ;; esac   # 1 = la rama no existe todavía en el remoto
+  if [ "$rama_remota" = "main" ] && [ "$nueva" = 0 ]; then
+    echo "Push rechazado: main es una rama protegida (proteccion.ramas_protegidas). Suba su rama y abra un pull request." >&2
+    error=1
+    continue
+  fi
+  if [ -n "$PY" ] && [ "$ref_local" != "(delete)" ]; then
+    # El nombre que tendrá la rama en GitHub (sirve también con: git push -u origin HEAD)
+    "$PY" herramientas/validar_convenciones.py --rama "$rama_remota" >&2 || error=1
+  fi
+done
+exit $error

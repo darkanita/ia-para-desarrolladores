@@ -10,7 +10,7 @@ handoffs:
 hooks:
   PreToolUse:
     - type: command
-      command: python herramientas/hooks/proteger.py --solo docs
+      command: python -m herramientas.hooks.proteger --solo docs
 ---
 
 Usted es el **Arquitecto** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md`.

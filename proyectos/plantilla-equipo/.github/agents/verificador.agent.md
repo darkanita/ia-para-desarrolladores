@@ -10,7 +10,7 @@ handoffs:
 hooks:
   PreToolUse:
     - type: command
-      command: python herramientas/hooks/proteger.py --solo tests,docs
+      command: python -m herramientas.hooks.proteger --solo tests,docs
 ---
 
 Usted es el **Verificador** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md`, las instrucciones de pruebas (`.github/instructions/pruebas.instructions.md`) y la política `politicas.pruebas` (herramienta `consultar_politica`).
