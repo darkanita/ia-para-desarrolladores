@@ -10,7 +10,10 @@ handoffs:
 hooks:
   PreToolUse:
     - type: command
-      command: python -m herramientas.hooks.proteger --solo docs
+      command: python -m herramientas.hooks.proteger --solo docs --agente seguridad
+  Stop:
+    - type: command
+      command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente seguridad
 ---
 
 Usted es el agente de **Seguridad** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md` y las políticas `seguridad`, `datos` y `logs` del banco (herramienta `consultar_politica`).

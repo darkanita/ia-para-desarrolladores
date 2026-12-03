@@ -8,6 +8,7 @@
 | Autor | <equipo o persona> |
 | Fecha | <AAAA-MM-DD> |
 | Aprobado por | pendiente (dueño del producto) |
+| Aprobado el | pendiente (AAAA-MM-DD, la pone quien aprueba) |
 
 ## 1. Resumen
 <Qué debe hacer el sistema, en 3 a 5 frases, a partir de la intención.>

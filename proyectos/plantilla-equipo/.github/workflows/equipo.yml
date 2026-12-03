@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read             # las métricas leen los pull requests
+  actions: read                   # y las corridas de la CI
 
 jobs:
   verificar:
@@ -44,3 +46,15 @@ jobs:
       - name: Skills y reglas sincronizadas para Copilot
         run: |
           if [ -d .claude/skills ]; then python herramientas/sincronizar_skills.py --verificar; else echo "Las skills vienen del plugin"; fi
+      - name: Métricas del AI SDLC (sesión 9)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}   # solo lectura (permissions: contents: read)
+        run: python herramientas/metricas_sdlc.py --salida metricas
+      - name: Tablero como artefacto de la corrida
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tablero-ai-sdlc
+          path: metricas/
+          if-no-files-found: ignore

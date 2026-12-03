@@ -10,7 +10,10 @@ handoffs:
 hooks:
   PreToolUse:
     - type: command
-      command: python -m herramientas.hooks.proteger --solo docs
+      command: python -m herramientas.hooks.proteger --solo docs --agente arquitecto
+  Stop:
+    - type: command
+      command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente arquitecto
 ---
 
 Usted es el **Arquitecto** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md`.

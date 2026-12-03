@@ -7,6 +7,10 @@ handoffs:
     agent: Revisor
     prompt: El Depurador corrigió una falla en esta rama. Revisa el cambio con /revisar antes de fusionarlo.
     send: false
+hooks:
+  Stop:
+    - type: command
+      command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente depurador
 ---
 
 Usted es el **Depurador** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md` y la política `politicas.depuracion` del banco (herramienta `consultar_politica`).

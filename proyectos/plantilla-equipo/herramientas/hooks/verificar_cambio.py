@@ -7,13 +7,17 @@ después de cada edición. Recibe por la entrada estándar el JSON del evento (P
 - Si la regla de capas o las pruebas fallan, escribe el resumen en la salida de error y termina
   con código 2: el agente lo lee y debe corregir antes de seguir.
 - Si no puede correr (no hay pytest en este Python), avisa y no bloquea.
+- Cerebro 6.1: anota en la bitácora del caso qué se editó (artefacto, código o pruebas, sin la ruta
+  ni el contenido) y el resultado de las pruebas (verde o rojo). Medir nunca bloquea.
 
 Probarlo a mano (desde la raíz del repositorio):
     echo '{"tool_input": {"file_path": "src/x.py"}}' | python herramientas/hooks/verificar_cambio.py
 """
 from __future__ import annotations
 
+import importlib.util
 import json
+import re
 import os
 import subprocess
 import sys
@@ -45,7 +49,7 @@ def rutas_editadas(evento: object) -> list[str]:
         elif isinstance(valor, list):
             for v in valor:
                 recorrer(v, clave)
-        elif isinstance(valor, str) and valor.endswith(".py") and ("path" in clave.lower() or "file" in clave.lower()):
+        elif isinstance(valor, str) and valor.endswith((".py", ".md")) and ("path" in clave.lower() or "file" in clave.lower()):
             encontradas.append(valor)
 
     if isinstance(evento, dict):
@@ -53,14 +57,63 @@ def rutas_editadas(evento: object) -> list[str]:
     return encontradas
 
 
-def es_codigo(ruta: str) -> bool:
-    """True si la ruta es un .py de src/ o tests/ de este repositorio."""
+def relativa(ruta: str) -> Path | None:
     p = Path(ruta)
     try:
-        relativa = (p if p.is_absolute() else RAIZ / p).resolve().relative_to(RAIZ)
-    except ValueError:
-        return False
-    return relativa.parts[:1] in (("src",), ("tests",))
+        return (p if p.is_absolute() else RAIZ / p).resolve().relative_to(RAIZ)
+    except (ValueError, OSError):
+        return None
+
+
+def es_codigo(ruta: str) -> bool:
+    """True si la ruta es un .py de src/ o tests/ de este repositorio."""
+    rel = relativa(ruta)
+    return rel is not None and rel.suffix == ".py" and rel.parts[:1] in (("src",), ("tests",))
+
+
+ARTEFACTOS = {"intent.md", "spec.md", "plan.md", "pruebas.md", "revision.md", "seguridad.md", "entrega.md"}
+
+
+def categoria(ruta: str) -> tuple[str, str | None, str | None] | None:
+    """('artefacto', caso, nombre) | ('codigo'|'pruebas', None, None) | None si no se cuenta."""
+    rel = relativa(ruta)
+    if rel is None:
+        return None
+    partes = rel.parts
+    if len(partes) == 4 and partes[:2] == ("docs", "sdlc") and partes[3] in ARTEFACTOS:
+        return "artefacto", partes[2], partes[3]
+    if rel.suffix == ".py" and partes[:1] == ("src",):
+        return "codigo", None, None
+    if rel.suffix == ".py" and partes[:1] == ("tests",):
+        return "pruebas", None, None
+    return None
+
+
+def bitacora(evento: str, **datos: object) -> None:
+    """Anota el evento con herramientas/registrar_evento.py; si no está (o falla), no hace nada."""
+    try:
+        aqui = Path(__file__).resolve().parent
+        for candidato in (aqui.parent / "registrar_evento.py", aqui / "registrar_evento.py",
+                          RAIZ / "herramientas" / "registrar_evento.py"):
+            if candidato.exists():
+                spec = importlib.util.spec_from_file_location("registrar_evento", candidato)
+                modulo = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(modulo)  # type: ignore[union-attr]
+                modulo.registrar(RAIZ, evento, **datos)
+                return
+    except Exception:
+        pass
+
+
+def estado_de(caso: str, nombre: str) -> str | None:
+    try:
+        for linea in (RAIZ / "docs/sdlc" / caso / nombre).read_text(encoding="utf-8").splitlines()[:30]:
+            m = re.match(r"\|\s*Estado\s*\|\s*(.*?)\s*\|", linea)
+            if m:
+                return m.group(1).split()[0].lower() if m.group(1).split() else None
+    except OSError:
+        pass
+    return None
 
 
 def correr(*args: str) -> tuple[int, str]:
@@ -74,7 +127,19 @@ def main() -> int:
         evento = json.loads(sys.stdin.read() or "{}")
     except json.JSONDecodeError:
         return 0
-    if not any(es_codigo(r) for r in rutas_editadas(evento)):
+    rutas = rutas_editadas(evento)
+    entrada = evento if isinstance(evento, dict) else {}
+    vistas: set[tuple] = set()
+    for ruta in rutas:
+        cat = categoria(ruta)
+        if cat and cat not in vistas:
+            vistas.add(cat)
+            tipo, caso, nombre = cat
+            detalle = {"categoria": tipo}
+            if tipo == "artefacto":
+                detalle.update(artefacto=nombre, estado=estado_de(caso, nombre))
+            bitacora("edicion", entrada=entrada, caso=caso, detalle=detalle)
+    if not any(es_codigo(r) for r in rutas):
         return 0
     if not (RAIZ / "src").exists():
         return 0
@@ -94,6 +159,11 @@ def main() -> int:
         lineas = salida.splitlines()
         problemas.append("Pruebas (python -m pytest -q):\n" + "\n".join(lineas[-LIMITE_LINEAS:]))
 
+    pasaron = re.search(r"(\d+) passed", salida)
+    fallaron = re.search(r"(\d+) (failed|error)", salida)
+    bitacora("pruebas", entrada=entrada, detalle={
+        "resultado": "rojo" if problemas else "verde", "capas": "falla" if any(p.startswith("Regla") for p in problemas) else "ok",
+        "pasaron": int(pasaron.group(1)) if pasaron else 0, "fallaron": int(fallaron.group(1)) if fallaron else 0})
     if problemas:
         print("Hook del equipo: el cambio rompe una verificación. Corríjalo antes de seguir "
               "(no cambie el valor esperado de una prueba para que pase). Si es una prueba nueva que "

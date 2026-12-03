@@ -89,7 +89,10 @@ def main() -> int:
                           (".githooks/commit-msg", "hook de git del equipo (sesión 8)"),
                           (".github/workflows/equipo.yml", "CI del equipo (sesión 8)"),
                           (".claude/skills/entrega/SKILL.md", "skill /entrega (sesión 8)"),
-                          ("CHANGELOG.md", "versiones del cerebro (sesión 8)")]:
+                          ("CHANGELOG.md", "versiones del cerebro (sesión 8)"),
+                          ("herramientas/registrar_evento.py", "bitácora del caso (sesión 9)"),
+                          ("herramientas/hooks/registrar_sesion.py", "hook de sesiones y agentes (sesión 9)"),
+                          ("herramientas/metricas_sdlc.py", "métricas y tablero del AI SDLC (sesión 9)")]:
         existe = (RAIZ / archivo).exists()
         if not existe and plugin and archivo.startswith((".claude/agents/", ".claude/skills/", ".claude/settings.json")):
             reportar(AVISO, archivo, f"lo trae el plugin {plugin}", "Compruebe en claude con /plugin que está instalado")

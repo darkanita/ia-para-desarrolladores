@@ -94,6 +94,9 @@ def validar_titulo(texto: str, r: dict, que: str, rama: str = "") -> tuple[list[
         errores.append(f"El {que} es el nombre de la rama: diga qué entra y por qué (convenciones.pull_requests).")
     if not re.search(r"\b(RF|RN)-\d+|\b(politicas|convenciones|datos|proteccion)\.", primera):
         avisos.append(f"El {que} no cita RF/RN ni una política; cítela si aplica.")
+    if que == "mensaje de commit" and not any(re.match(r"(?i)asistido-por:\s*\S", l.strip()) for l in lineas[1:]):
+        avisos.append("Agregue al final la línea 'Asistido-por: <asistente y modelo, o ninguno>' "
+                      "(ej. 'Asistido-por: claude-code sonnet'): así el equipo mide dónde ayuda la IA (politicas.metricas).")
     return list(dict.fromkeys(errores)), avisos
 
 

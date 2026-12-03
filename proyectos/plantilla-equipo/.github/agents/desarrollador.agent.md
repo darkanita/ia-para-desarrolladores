@@ -7,6 +7,10 @@ handoffs:
     agent: Revisor
     prompt: El Desarrollador terminó los pasos pedidos en esta rama. Revisa el cambio con /revisar antes de abrir el pull request.
     send: false
+hooks:
+  Stop:
+    - type: command
+      command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente desarrollador
 ---
 
 Usted es el **Desarrollador** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md` y las instrucciones de `.github/instructions/`.

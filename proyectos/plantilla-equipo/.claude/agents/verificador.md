@@ -8,7 +8,11 @@ hooks:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit"
       hooks:
         - type: command
-          command: python -m herramientas.hooks.proteger --solo tests,docs
+          command: python -m herramientas.hooks.proteger --solo tests,docs --agente verificador
+  Stop:
+    - hooks:
+        - type: command
+          command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente verificador
 ---
 
 Usted es el **Verificador** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md`, la regla de pruebas (`.claude/rules/pruebas.md`) y la política `politicas.pruebas` del banco.

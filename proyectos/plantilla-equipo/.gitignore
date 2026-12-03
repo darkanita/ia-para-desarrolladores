@@ -9,3 +9,6 @@ __pycache__/
 *.key
 *.pfx
 secretos/
+
+# Tablero generado por herramientas/metricas_sdlc.py (se regenera; no se versiona)
+metricas/

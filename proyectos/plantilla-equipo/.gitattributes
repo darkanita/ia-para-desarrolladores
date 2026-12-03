@@ -1,2 +1,4 @@
 .githooks/* text eol=lf
 *.sh text eol=lf
+# La bitácora del caso solo agrega líneas: al fusionar ramas se juntan las dos (cerebro 6.1)
+docs/sdlc/**/bitacora.jsonl merge=union text eol=lf

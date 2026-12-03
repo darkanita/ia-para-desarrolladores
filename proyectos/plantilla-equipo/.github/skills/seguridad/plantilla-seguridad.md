@@ -6,6 +6,7 @@
 | Alcance | <rama `<nombre>` frente a `main` · o · el caso completo> |
 | Estado | borrador |
 | Aprobado por | pendiente (dueño del código) |
+| Aprobado el | pendiente (AAAA-MM-DD, la pone quien aprueba) |
 | Revisó | <agente y asistente, por ejemplo: agente seguridad en Copilot, modelo X> |
 
 ## 1. Resumen

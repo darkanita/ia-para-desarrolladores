@@ -76,17 +76,20 @@ def empaquetar(destino: Path) -> Path:
         (plugin / "agents").mkdir(parents=True, exist_ok=True)
         (plugin / "agents" / agente.name).write_text(texto, encoding="utf-8")
     copiar(RAIZ / ".claude" / "skills", plugin / "skills")
-    for script in ("proteger.py", "verificar_cambio.py"):
+    for script in ("proteger.py", "verificar_cambio.py", "registrar_sesion.py"):
         copiar(RAIZ / "herramientas" / "hooks" / script, plugin / "scripts" / script)
+    copiar(RAIZ / "herramientas" / "registrar_evento.py", plugin / "scripts" / "registrar_evento.py")  # la bitácora
     escribir_json(plugin / "hooks" / "hooks.json", {"hooks": {
         "PreToolUse": [{"matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep", "hooks": [
             {"type": "command", "command": 'python "${CLAUDE_PLUGIN_ROOT}/scripts/proteger.py"', "timeout": 30}]}],
         "PostToolUse": [{"matcher": "Edit|Write|MultiEdit", "hooks": [
             {"type": "command", "command": 'python "${CLAUDE_PLUGIN_ROOT}/scripts/verificar_cambio.py"', "timeout": 120}]}],
+        "SessionStart": [{"hooks": [
+            {"type": "command", "command": 'python "${CLAUDE_PLUGIN_ROOT}/scripts/registrar_sesion.py" --evento sesion_inicio', "timeout": 10}]}],
     }})
     descripcion = (f"Cerebro del equipo de desarrollo de {c['banco']}: agentes por rol (arquitecto, desarrollador, "
                    "depurador, verificador, revisor, seguridad), skills del ciclo AI SDLC (/intencion a /entrega) y "
-                   "hooks de seguridad y verificación.")
+                   "hooks de seguridad, verificación y medición del ciclo.")
     escribir_json(plugin / ".claude-plugin" / "plugin.json", {
         "name": nombre, "version": c["version"], "description": descripcion, "author": {"name": c["dueno"]},
     })

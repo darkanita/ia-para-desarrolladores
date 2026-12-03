@@ -3,10 +3,12 @@
 | Campo | Valor |
 |---|---|
 | Caso | `<caso>` |
+| Tipo de trabajo | <historia · feature · bug> |
 | Estado | borrador |
 | Autor | <equipo o persona> |
 | Fecha | <AAAA-MM-DD> |
 | Aprobado por | pendiente (dueño del producto) |
+| Aprobado el | pendiente (AAAA-MM-DD, la pone quien aprueba) |
 
 ## 1. Problema
 <Qué pasa hoy y por qué es un problema. 2 a 3 frases.>

@@ -11,6 +11,10 @@ en la salida de error, si el agente va a:
   4. instalar una dependencia que no está aprobada                      convenciones.dependencias_aprobadas
   5. escribir un secreto dentro de un archivo                          proteccion.patrones_secretos
   6. (con --solo) escribir fuera de las carpetas de su rol              p. ej. el revisor solo escribe docs/
+  7. editar a mano la bitácora del caso (docs/sdlc/<caso>/bitacora.jsonl) politicas.metricas
+
+Cada bloqueo queda anotado en la bitácora del caso (cerebro 6.1), con la regla y, si se pasa
+--agente <rol>, el agente. Nunca se anota el comando, la ruta ni el contenido.
 
 Si no hay nada que bloquear, termina en 0 sin decir nada.
 
@@ -22,6 +26,7 @@ Probarlo a mano (desde la raíz del repositorio):
 from __future__ import annotations
 
 import fnmatch
+import importlib.util
 import json
 import os
 import re
@@ -190,6 +195,9 @@ def revisar(herramienta: str, comandos: list[str], rutas: list[str], contenidos:
             if re.search(regla["patron"], comando):
                 return (f"comando bloqueado: {regla.get('motivo', 'comando peligroso')} (proteccion.comandos_bloqueados)",
                         "Si de verdad hace falta, que lo ejecute una persona en su terminal, sabiendo lo que hace.")
+        if escribe_bitacora(comando):
+            return ("la bitácora del caso solo la escriben los hooks del equipo (politicas.metricas)",
+                    "No la edite ni la borre. Para anotar algo use python herramientas/registrar_evento.py.")
         if re.search(r"\bgit\b.*\b(commit|push|merge)\b", comando):
             rama = rama_actual()
             protegidas = r["ramas_protegidas"]
@@ -213,6 +221,10 @@ def revisar(herramienta: str, comandos: list[str], rutas: list[str], contenidos:
                         "variable, sin valor, en .env.example.")
 
     escribe = herramienta.lower() in HERRAMIENTAS_QUE_ESCRIBEN or bool(contenidos)
+    if escribe and any(Path(relativa(ruta)).name == "bitacora.jsonl" for ruta in rutas):
+        return ("la bitácora del caso solo la escriben los hooks del equipo (politicas.metricas)",
+                "No la edite. Si necesita anotar algo (por ejemplo, que la persona tuvo que corregirlo), use "
+                "python herramientas/registrar_evento.py <evento> --detalle clave=valor.")
     if solo and escribe:
         for ruta in rutas:
             rel = relativa(ruta)
@@ -221,6 +233,35 @@ def revisar(herramienta: str, comandos: list[str], rutas: list[str], contenidos:
                         "Proponga el cambio en su documento (por ejemplo, como hallazgo o sugerencia) y que lo haga "
                         "el agente desarrollador.")
     return None
+
+
+
+ESCRIBIR = re.compile(r"\b(tee|sed\s+-i|rm|mv|cp|truncate|set-content|add-content|out-file|remove-item|move-item|clear-content)\b", re.I)
+
+
+def escribe_bitacora(comando: str) -> bool:
+    """¿El comando escribe, mueve o borra la bitácora? Leerla (cat, grep, Get-Content) sí se permite."""
+    for parte in re.split(r"&&|\|\||;|\|", comando):
+        if "bitacora.jsonl" not in parte:
+            continue
+        if re.search(r">>?\s*['\"]?[^\s'\"]*bitacora\.jsonl", parte) or ESCRIBIR.search(parte):
+            return True
+    return False
+
+def bitacora(evento: str, **datos: Any) -> None:
+    """Anota el evento con herramientas/registrar_evento.py; si no está (o falla), no hace nada."""
+    try:
+        aqui = Path(__file__).resolve().parent
+        for candidato in (aqui.parent / "registrar_evento.py", aqui / "registrar_evento.py",
+                          RAIZ / "herramientas" / "registrar_evento.py"):
+            if candidato.exists():
+                spec = importlib.util.spec_from_file_location("registrar_evento", candidato)
+                modulo = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(modulo)  # type: ignore[union-attr]
+                modulo.registrar(RAIZ, evento, **datos)
+                return
+    except Exception:
+        pass
 
 
 def main(argv: list[str]) -> int:
@@ -233,13 +274,22 @@ def main(argv: list[str]) -> int:
     if "--solo" in argv:
         i = argv.index("--solo")
         solo = [d.strip().strip("/") for d in (argv[i + 1] if i + 1 < len(argv) else "").split(",") if d.strip()]
+    agente = argv[argv.index("--agente") + 1] if "--agente" in argv and argv.index("--agente") + 1 < len(argv) else None
+    texto = sys.stdin.read()
     try:
-        herramienta, comandos, rutas, contenidos = leer_evento(sys.stdin.read())
+        herramienta, comandos, rutas, contenidos = leer_evento(texto)
     except json.JSONDecodeError:
         return 0
     bloqueo = revisar(herramienta, comandos, rutas, contenidos, solo)
     if bloqueo:
         motivo, que_hacer = bloqueo
+        regla = re.search(r"\(([a-z_]+\.[a-z_]+)\)", motivo)
+        try:
+            entrada = json.loads(texto or "{}")
+        except json.JSONDecodeError:
+            entrada = {}
+        bitacora("bloqueo", agente=agente, entrada=entrada if isinstance(entrada, dict) else {},
+                 detalle={"regla": regla.group(1) if regla else ("rol" if solo else "otra"), "herramienta": herramienta})
         print(f"Hook de seguridad del equipo: BLOQUEADO. Motivo: {motivo}.\nQué hacer: {que_hacer}", file=sys.stderr)
         return 2
     return 0

@@ -9,6 +9,7 @@
 | Autor | Agente revisor |
 | Fecha | AAAA-MM-DD |
 | Aprobado por | pendiente (dueño del código) |
+| Aprobado el | pendiente (AAAA-MM-DD, la pone quien aprueba) |
 
 ## 1. Resumen
 Qué cambia esta rama, en dos o tres frases, y el veredicto: **se puede fusionar** / **no se puede fusionar hasta atender los bloqueantes**.

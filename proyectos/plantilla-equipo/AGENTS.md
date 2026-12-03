@@ -34,6 +34,11 @@ Cada caso de uso pasa por etapas y cada etapa deja un artefacto en `docs/sdlc/<c
 - Un cambio al cerebro va por pull request revisado por su dueño (`.github/CODEOWNERS`), sube la versión y se anota en `CHANGELOG.md`.
 - Para usarlo en otro repositorio: `python herramientas/empaquetar_cerebro.py <destino>` (plugin de Claude Code más la base de cada repositorio).
 
+## Medición del ciclo (cerebro 6.1)
+- El equipo mide si el AI SDLC le ayuda o no (`politicas.metricas`). Los hooks escriben solos la bitácora del caso (`docs/sdlc/<caso>/bitacora.jsonl`): usted **no la edita**. Si la persona le tuvo que corregir algo, ella lo anota con `python herramientas/registrar_evento.py correccion_al_agente`.
+- Deje `Aprobado el: pendiente` en cada artefacto y `Tipo de trabajo` en `intent.md`. Termine los mensajes de commit que proponga con la línea `Asistido-por: <asistente y modelo>`.
+- El informe y el tablero: `python herramientas/metricas_sdlc.py` (abre `metricas/tablero.html`). Nunca por persona.
+
 ## Herramientas del banco (servidor MCP `banco`)
 - `glosario`: qué significa un término de negocio. `crear_solicitud_cambio`: el número `CAMB-####` de la entrega, si el caso cumple los requisitos. `consultar_politica`: la política sobre datos, seguridad, nombres, logs, apis, pruebas, revision o depuracion. `catalogo_servicios`: qué APIs internas ya existen y de dónde sale cada dato. `validar_nombre`: si un nombre cumple las convenciones. `datos_sinteticos`: datos de prueba sintéticos con la forma de un servicio del catálogo o del producto `credito_consumo`.
 - Consúltelas antes de definir un término, proponer una regla o crear un servicio nuevo, y cite lo que encontró.

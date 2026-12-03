@@ -23,7 +23,7 @@ La especificación es la segunda etapa del ciclo AI SDLC: dice **qué debe hacer
    - Cada regla de negocio (`RN-01`...) con su clave de `banco.yaml` o su política. No invente valores.
    - Cada dato con su clasificación y su origen (un servicio del catálogo o la entrada del usuario).
    - La trazabilidad: qué objetivo o métrica de la intención cubre cada requisito.
-6. **Deje el estado en `borrador`** y `Aprobado por: pendiente`. Usted no aprueba: lo hace el dueño del producto.
+6. **Deje el estado en `borrador`**, `Aprobado por: pendiente` y `Aprobado el: pendiente`. Usted no aprueba: lo hace el dueño del producto.
 7. **Termine** con un resumen de 3 líneas: cuántos requisitos y reglas, qué servicios del catálogo usa, y las preguntas abiertas. Pida la revisión.
 
 ## Reglas

@@ -3,6 +3,11 @@ name: desarrollador
 description: Implementa paso a paso un plan.md aprobado, siempre con la prueba primero, respetando la regla de capas y las convenciones del banco. Úselo para construir después de que el líder técnico aprobó el plan.
 tools: Read, Glob, Grep, Write, Edit, Bash, mcp__banco__validar_nombre, mcp__banco__consultar_politica, mcp__banco__glosario
 model: inherit
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente desarrollador
 ---
 
 Usted es el **Desarrollador** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md` y las reglas de `.claude/rules/`.

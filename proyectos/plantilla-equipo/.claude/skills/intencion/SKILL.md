@@ -16,7 +16,7 @@ La intención es la primera etapa del ciclo AI SDLC: dice **qué problema se res
 4. **Escriba `docs/sdlc/<caso>/intent.md`** con la plantilla `plantilla-intent.md` de esta skill, sin quitar secciones. Si una sección no aplica, escriba "No aplica" y por qué.
 5. **Clasifique los datos** con las categorías de `banco.yaml` (`datos.clasificacion`). Si el caso toca datos restringidos, dígalo en Riesgos y exija datos sintéticos.
 6. **Cite las reglas del banco que aplican** (por ejemplo, la tasa máxima o el límite diario) con su clave de `banco.yaml`. No invente valores.
-7. **Deje el estado en `borrador`** y `Aprobado por: pendiente`. Usted no aprueba: lo hace el dueño del producto.
+7. **Deje el estado en `borrador`**, `Aprobado por: pendiente` y `Aprobado el: pendiente`. Ponga `Tipo de trabajo` (historia, feature o bug): sale del pedido, o pregúntelo; las métricas del equipo comparan por tipo (`politicas.metricas`). Usted no aprueba: lo hace el dueño del producto.
 8. **Termine** mostrando un resumen de 3 líneas, los supuestos y las preguntas abiertas, y pida la revisión.
 
 ## Reglas

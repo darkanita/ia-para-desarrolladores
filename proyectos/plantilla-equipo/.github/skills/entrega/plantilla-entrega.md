@@ -8,6 +8,7 @@
 | Riesgo | <bajo · medio · alto> — <por qué, con gestion_cambios.criterios_riesgo> |
 | Estado | borrador |
 | Aprobado por | pendiente (gestor de cambios; riesgo alto: dos aprobaciones) |
+| Aprobado el | pendiente (AAAA-MM-DD, la pone quien aprueba) |
 
 ## 1. Qué entra
 <Dos o tres frases: qué cambia para el usuario y por qué. Cite los RF/RN.>

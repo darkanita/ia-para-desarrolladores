@@ -22,7 +22,7 @@ La revisión es la quinta etapa del ciclo AI SDLC: confirma que lo construido cu
    - las reglas de `.claude/rules/` que apliquen a los archivos cambiados;
    - las políticas: datos restringidos en logs, mensajes o pruebas; secretos; validación de entradas; nombres; dependencias.
 5. **Clasifique cada hallazgo** con `politicas.revision`: **bloqueante**, **importante** o **sugerencia**. Cada uno con archivo:línea, qué pasa, qué regla o política incumple y una sugerencia concreta. Si no hay hallazgos de un tipo, dígalo; no invente.
-6. **Escriba `docs/sdlc/<caso>/revision.md`** con la plantilla `plantilla-revision.md` de esta skill, sin quitar secciones. Deje `Estado: borrador` y `Aprobado por: pendiente (dueño del código)`. Si ya existe, agregue una ronda nueva al final en lugar de borrar la anterior.
+6. **Escriba `docs/sdlc/<caso>/revision.md`** con la plantilla `plantilla-revision.md` de esta skill, sin quitar secciones. Deje `Estado: borrador`, `Aprobado por: pendiente (dueño del código)` y `Aprobado el: pendiente`. Si ya existe, agregue una ronda nueva al final en lugar de borrar la anterior.
 7. **Termine** con 3 líneas: cuántos hallazgos por severidad, si el pull request puede fusionarse (solo si no hay bloqueantes) y qué decide el dueño del código.
 
 ## Reglas

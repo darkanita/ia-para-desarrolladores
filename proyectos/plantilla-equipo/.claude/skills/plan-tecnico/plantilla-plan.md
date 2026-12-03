@@ -8,6 +8,7 @@
 | Autor | <equipo o persona> |
 | Fecha | <AAAA-MM-DD> |
 | Aprobado por | pendiente (líder técnico) |
+| Aprobado el | pendiente (AAAA-MM-DD, la pone quien aprueba) |
 
 ## 1. Resumen técnico
 <Cómo se construye, en 3 a 5 frases: paquete, capas, qué entra por puertos, cuál es el primer componente.>

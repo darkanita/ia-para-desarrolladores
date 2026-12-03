@@ -20,7 +20,7 @@ El plan es la tercera etapa del ciclo AI SDLC: dice **cómo se construye lo que 
 5. **Diseñe en capas** (`dominio`, `puertos`, `casos_uso`, `adaptadores`, `app`): qué archivo va en cada una y qué requisitos (RF) y reglas (RN) cubre. Lo de afuera (servicios, archivos, interfaz) entra por un puerto con un adaptador en memoria para las pruebas.
 6. **Convierta cada criterio de aceptación en una prueba** con su archivo y su nombre `test_<regla>_<caso>`.
 7. **Ordene los pasos, prueba primero:** el primer paso crea la estructura (`python herramientas/crear_estructura.py <paquete>`); los siguientes construyen primero el dominio y luego hacia afuera. Cada paso: escribir la prueba, verla fallar, implementar lo mínimo, verla pasar. Los primeros pasos deben dejar un **primer componente** funcionando con sus pruebas en verde.
-8. **Escriba `docs/sdlc/<caso>/plan.md`** con la plantilla `plantilla-plan.md` de esta skill, sin quitar secciones. Deje `Estado: borrador` y `Aprobado por: pendiente (líder técnico)`.
+8. **Escriba `docs/sdlc/<caso>/plan.md`** con la plantilla `plantilla-plan.md` de esta skill, sin quitar secciones. Deje `Estado: borrador`, `Aprobado por: pendiente (líder técnico)` y `Aprobado el: pendiente`.
 9. **Termine** con un resumen de 3 líneas: cuántas capas y componentes, cuántas pruebas, cuál es el primer componente; y las preguntas abiertas. Pida la revisión del líder técnico.
 
 ## Reglas

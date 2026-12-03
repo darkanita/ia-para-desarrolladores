@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas del AI SDLC</title>
+<style>
+:root{--bg:#f7f6f3;--panel:#fff;--soft:#f1f0ec;--line:#dedcd6;--text:#24231f;--muted:#66645d;--accent:#b11f4b;--accent-soft:rgba(177,31,75,.09);--ok:#16803c;--warn:#b45309;--bad:#c62828;--bar:#b11f4b;--bar2:#8d8a80}
+@media (prefers-color-scheme:dark){:root{--bg:#2f2e2c;--panel:#262624;--soft:#32312e;--line:#46443f;--text:#e6e4de;--muted:#a5a29a;--accent:#fd8ea1;--accent-soft:rgba(253,142,161,.13);--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--bar:#fd8ea1;--bar2:#8d8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Segoe UI",Aptos,-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 28px 48px}h1{font-size:32px;letter-spacing:-1px;margin:6px 0 4px}h2{font-size:18px;margin:0 0 4px}h3{font-size:14px;margin:14px 0 6px}
+.eyebrow{text-transform:uppercase;letter-spacing:1.4px;font-size:11px;font-weight:700;color:var(--muted)}.muted{color:var(--muted)}.hint{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:11px;font-weight:700;letter-spacing:.3px;background:var(--soft)}.badge.obs{color:var(--ok)}.badge.sin{color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.value{font-size:30px;font-weight:650;letter-spacing:-1px;margin:4px 0}.value.texto{font-size:17px;letter-spacing:0;color:var(--muted);padding:8px 0}.section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:10px}
+.notice{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;font-size:14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.wrap{overflow:auto}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mono{font-family:Consolas,"Courier New",monospace;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:minmax(120px,38%) 1fr 44px;gap:10px;align-items:center;font-size:13px;margin:6px 0}.track{height:9px;background:var(--soft);border-radius:6px}.fill{height:100%;background:var(--bar);border-radius:6px}
+ul.falta{margin:6px 0;padding-left:18px}ul.falta li{margin:5px 0}details{margin-top:16px}summary{cursor:pointer;font-weight:600}svg text{fill:var(--text);font-size:11px}
+footer{margin-top:22px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Equipo de desarrollo · Cerebro <span id="cerebro"></span></span>
+  <h1>¿El AI SDLC nos está ayudando?</h1>
+  <p class="muted" id="subtitulo"></p>
+  <span class="badge obs">OBSERVADO · REGISTRADO EN EL MOMENTO</span> <span class="hint" id="generado"></span>
+  <section class="cards" id="tarjetas" aria-label="Indicadores"></section>
+
+  <div class="section">
+    <div class="head"><div><h2>Lo que podemos afirmar hoy</h2><span class="hint">Casos con IA contra casos sin IA, por tipo de trabajo, con medianas (politicas.metricas)</span></div></div>
+    <div id="afirmar"></div>
+  </div>
+
+  <div class="section">
+    <div class="head"><div><h2>Flujo de cada caso</h2><span class="hint">De la creación a la aprobación de cada artefacto. La barra gris es la espera hasta que una persona aprueba.</span></div></div>
+    <div id="flujo"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="section"><h2>Calidad</h2><span class="hint">Hallazgos por ronda de revisión y de seguridad</span><div id="calidad"></div></div>
+    <div class="section"><h2>Control y uso de la IA</h2><span class="hint">Lo que anotaron los hooks en la bitácora</span><div id="control"></div></div>
+  </div>
+
+  <div class="section">
+    <div class="head"><div><h2>Cronología de commits</h2><span class="hint">De git, rama actual. «Asistido por» sale de la línea final del commit; sin ella no se sabe si hubo IA.</span></div><span class="badge obs">GIT</span></div>
+    <div id="ritmo"></div><div class="wrap" id="commits"></div>
+  </div>
+
+  <div class="section" id="trans-sec" hidden>
+    <div class="head"><div><h2>Sesiones de los asistentes (mirando atrás)</h2><span class="hint">Reconstruido de los registros locales de este computador. Solo conteos: nunca prompts, respuestas, comandos ni rutas.</span></div><span class="badge sin">RECONSTRUIDO · MENOS CONFIABLE</span></div>
+    <div id="trans"></div>
+  </div>
+
+  <div class="section">
+    <div class="head"><div><h2>Pull requests y CI</h2><span class="hint">De GitHub: días de abierto a fusionado y corridas de la CI que fallaron</span></div></div>
+    <div class="wrap" id="prs"></div>
+  </div>
+
+  <div class="section">
+    <div class="head"><div><h2>Qué falta para medir bien</h2><span class="hint">Lo que hoy impide afirmar o negar el impacto. Esta es la lista de mejoras del equipo.</span></div><span class="badge" id="nfaltan"></span></div>
+    <div id="faltan"></div>
+  </div>
+
+  <div class="section" id="lab-sec" hidden>
+    <div class="head"><div><h2>Laboratorio: así se vería con línea base</h2><span class="hint">Casos INVENTADOS para enseñar la comparación. No describen a este equipo ni se suman a lo observado.</span></div><span class="badge sin">100 % SINTÉTICO</span></div>
+    <div id="lab"></div>
+  </div>
+
+  <details><summary>Cómo leer este tablero</summary><ul class="falta">
+    <li>Todo sale de datos registrados en el repositorio (artefactos, bitácora, git) y de GitHub. No se leen conversaciones, prompts ni código.</li>
+    <li>Las métricas son del equipo, por tipo de trabajo. No hay vista por persona ni ranking (politicas.metricas).</li>
+    <li>Con menos de <span id="minimo"></span> casos por grupo, la comparación dice «no concluyente». Sin dato dice «no disponible», nunca cero.</li>
+    <li>Velocidad siempre junto a calidad: un caso más rápido con más defectos escapados no es una mejora.</li>
+    <li>La fecha de aprobación sale de «Aprobado el» del encabezado; si falta, del commit que cambió el Estado a aprobado (se marca).</li>
+  </ul></details>
+  <footer>Generado con <span class="mono">python herramientas/metricas_sdlc.py</span> · Archivo autónomo, sin red ni rastreadores.</footer>
+</main>
+<script>
+'use strict';
+const D = /*__DATOS__*/null;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = text; if (cls) e.className = cls; return e; };
+const nd = v => (v === null || v === undefined) ? 'no disponible' : v;
+const hora = d => d ? new Date(d).toLocaleString('sv-SE').slice(0, 16) : '—';  // en la zona horaria de quien mira
+const fmt = d => d ? hora(d).slice(0, 10) : '—';
+const dur = d => (d === null || d === undefined) ? '—' : d < 1 / 24 ? Math.round(d * 1440) + ' min' : d < 1 ? (d * 24).toFixed(1) + ' h' : d.toFixed(1) + ' días';
+function card(label, value, hint) { const c = el('article', null, 'card'); c.append(el('div', label, 'hint'), el('div', String(value), String(value).startsWith('no ') ? 'value texto' : 'value'), el('div', hint, 'hint')); return c; }
+function table(headers, rows) {
+  const t = el('table'), th = el('thead'), tr = el('tr'); headers.forEach(h => tr.append(el('th', h))); th.append(tr); t.append(th);
+  const tb = el('tbody'); rows.forEach(r => { const x = el('tr'); r.forEach(v => { if (v instanceof Node) { const td = el('td'); td.append(v); x.append(td); } else x.append(el('td', v === null || v === undefined ? '—' : String(v))); }); tb.append(x); }); t.append(tb); return t;
+}
+function bars(obj, empty) {
+  const box = el('div'); const items = Object.entries(obj || {});
+  if (!items.length) { box.append(el('p', empty, 'hint')); return box; }
+  const max = Math.max(...items.map(i => i[1]));
+  items.forEach(([k, v]) => { const r = el('div', null, 'row'), tr = el('div', null, 'track'), f = el('div', null, 'fill'); f.style.width = (v / max * 100) + '%'; tr.append(f); r.append(el('span', k, 'mono'), tr, el('strong', String(v))); box.append(r); });
+  return box;
+}
+function sum(objs) { const out = {}; objs.forEach(o => Object.entries(o || {}).forEach(([k, v]) => out[k] = (out[k] || 0) + v)); return out; }
+
+function render() {
+  $('cerebro').textContent = D.cerebro || '—';
+  $('subtitulo').textContent = `Repositorio ${D.repositorio} · ${D.casos.length} caso(s) · datos del equipo, nunca por persona`;
+  $('generado').textContent = 'Generado ' + D.generado.replace('T', ' ');
+  $('minimo').textContent = D.reglas.minimo_concluyente;
+  const b = D.casos.map(c => c.bitacora);
+  const bloqueos = Object.values(sum(b.map(x => x.bloqueos_por_regla))).reduce((a, v) => a + v, 0);
+  const fus = D.pull_requests.filter(p => p.fusionado);
+  const ciT = D.pull_requests.reduce((a, p) => a + (p.ci_corridas || 0), 0), ciF = D.pull_requests.reduce((a, p) => a + (p.ci_fallidas || 0), 0);
+  const faltan = D.casos.reduce((a, c) => a + c.datos_faltantes.length, 0) + D.datos_faltantes_generales.length;
+  const cm = D.commits;
+  $('tarjetas').append(
+    card('Casos', D.casos.length, D.casos.map(c => c.tipo_trabajo || 'sin tipo').join(' · ')),
+    card('Pull requests fusionados', D.pull_requests.length ? fus.length : 'no disponible', D.pull_requests.length ? `de ${D.pull_requests.length}` : 'sin datos de GitHub'),
+    card('CI en rojo', ciT ? `${ciF} de ${ciT}` : 'no disponible', 'corridas de la CI que fallaron'),
+    (() => { const t = D.transcripciones || {}; const ses = [...((t.claude || {}).sesiones || []), ...((t.copilot || {}).sesiones || [])];
+      const rec = ses.reduce((a, x) => a + Object.values(x.bloqueos || {}).reduce((p, v) => p + v, 0), 0);
+      return b.some(x => x.eventos) ? card('Bloqueos de los hooks', bloqueos, 'acciones del agente que un control detuvo')
+        : ses.length ? card('Bloqueos de los hooks', rec, 'reconstruido de las transcripciones') : card('Bloqueos de los hooks', 'no disponible', 'sin bitácora todavía'); })(),
+    card('Commits con «Asistido-por»', cm.total ? `${cm.con_linea_asistido} de ${cm.total}` : 'no disponible', `${cm.con_ia} con IA`),
+    card('Datos que faltan', faltan, 'para poder afirmar o negar el impacto'));
+
+  // Lo que podemos afirmar
+  const af = $('afirmar'); const filas = D.comparacion_observada;
+  if (!filas.length || filas.every(f => f.lectura !== 'más rápido con IA' && f.lectura !== 'más lento con IA')) {
+    af.append(el('div', 'Hoy no se puede afirmar ni negar que la IA mejore el desarrollo: no hay suficientes casos comparables con y sin IA. Lo que sí se puede es empezar a registrar (abajo, «Qué falta para medir bien») y armar la línea base.', 'notice'));
+  }
+  if (filas.length) af.append(table(['Tipo de trabajo', 'Casos con IA', 'Casos sin IA', 'Mediana con IA (días)', 'Mediana sin IA (días)', 'Lectura'],
+    filas.map(f => [f.tipo_trabajo, f.n_con_ia, f.n_sin_ia, nd(f.mediana_con_ia), nd(f.mediana_sin_ia), el('strong', f.lectura, f.lectura.startsWith('no') ? 'warn' : 'ok')])));
+
+  // Flujo
+  const fl = $('flujo');
+  D.casos.forEach(c => {
+    fl.append(el('h3', `${c.caso} · ${c.tipo_trabajo || 'sin tipo'} · de intención aprobada a entrega: ${c.lead_time_dias === null ? 'no disponible' : c.lead_time_dias + ' días'}`));
+    const arts = c.artefactos.filter(a => a.existe);
+    const fechas = arts.flatMap(a => [a.creado, a.aprobado]).filter(Boolean).map(Date.parse);
+    if (!fechas.length) { fl.append(el('p', 'Sin fechas: no hay artefactos versionados.', 'hint')); return; }
+    const lo = Math.min(...fechas), hi = Math.max(...fechas, lo + 864e5), W = 760, L = 120, R = 40, rowH = 26;
+    const X = t => L + (t - lo) / (hi - lo) * (W - L - R);
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${arts.length * rowH + 30}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Flujo del caso ' + c.caso); svg.style.width = '100%';
+    const mk = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text) e.textContent = text; svg.append(e); return e; };
+    arts.forEach((a, i) => {
+      const y = 14 + i * rowH; mk('text', { x: 0, y: y + 4 }, a.etapa);
+      const c0 = a.creado ? Date.parse(a.creado) : null, a0 = a.aprobado ? Date.parse(a.aprobado) : null;
+      if (c0 !== null && a0 !== null && a0 > c0) mk('rect', { x: X(c0), y: y - 4, width: Math.max(2, X(a0) - X(c0)), height: 8, rx: 4, fill: 'var(--bar2)', 'fill-opacity': .55 });
+      if (c0 !== null) mk('circle', { cx: X(c0), cy: y, r: 3.5, fill: 'var(--bar2)' });
+      if (a0 !== null) mk('circle', { cx: X(a0), cy: y, r: 5, fill: 'var(--bar)' });
+      const t = a0 !== null ? `aprobado ${fmt(a.aprobado)}${a.fuente_aprobacion === 'git' ? ' (git)' : ''}` : (a.estado || 'sin estado');
+      const xp = X(a0 ?? c0 ?? lo), izquierda = xp > W - 190;
+      mk('text', { x: izquierda ? xp - 10 : xp + 10, y: y + 4, fill: 'var(--muted)', 'text-anchor': izquierda ? 'end' : 'start' }, t);
+    });
+    mk('text', { x: L, y: arts.length * rowH + 24, fill: 'var(--muted)' }, new Date(lo).toISOString().slice(0, 10));
+    mk('text', { x: W - R - 60, y: arts.length * rowH + 24, fill: 'var(--muted)' }, new Date(hi).toISOString().slice(0, 10));
+    fl.append(svg);
+    if (c.tiempos && c.tiempos.length) {
+      fl.append(el('p', 'Tiempo entre hitos. Lo que dice «no disponible» es lo que falta registrar.', 'hint'));
+      fl.append(table(['Hito', 'Fecha', 'Desde el hito anterior'], c.tiempos.map(t => [t.hito, t.fecha ? hora(t.fecha) : el('span', 'no disponible', 'warn'), dur(t.dias_desde_anterior)])));
+    }
+  });
+
+  // Calidad
+  const ca = $('calidad');
+  D.casos.forEach(c => c.artefactos.filter(a => a.rondas && a.rondas.length).forEach(a => {
+    ca.append(el('h3', `${c.caso} · ${a.etapa}`));
+    ca.append(table(['Ronda', 'Bloqueantes', 'Importantes', 'Sugerencias'], a.rondas.map((r, i) => [i + 1, el('strong', String(r.bloqueantes), r.bloqueantes ? 'bad' : 'ok'), r.importantes, r.sugerencias])));
+  }));
+  if (!ca.querySelector('table')) ca.append(el('p', 'No disponible: todavía no hay revision.md ni seguridad.md con rondas.', 'hint'));
+  const enc = D.casos.map(c => c.bitacora.encuesta).filter(Boolean);
+  ca.append(el('h3', 'Experiencia de la persona (encuesta de /entrega, 1 a 5)'));
+  ca.append(enc.length ? table(['Satisfacción', 'Carga', 'Confianza'], enc.map(e => [nd(e.satisfaccion), nd(e.carga), nd(e.confianza)])) : el('p', 'No disponible: nadie ha respondido la encuesta de /entrega.', 'hint'));
+
+  // Control: primero la bitácora (registrada en el momento); si no hay, lo que se reconstruye de las transcripciones
+  const co = $('control');
+  const hayBitacora = b.some(x => x.eventos);
+  const tc = D.transcripciones || {}, cl = (tc.claude && tc.claude.disponible) ? tc.claude.sesiones : [], cp = (tc.copilot && tc.copilot.disponible) ? tc.copilot.sesiones : [];
+  const reconstruido = !hayBitacora && (cl.length || cp.length);
+  if (!hayBitacora) co.append(el('div', reconstruido
+    ? 'Este repositorio todavía no tiene bitácora (llega con el cerebro 6.1). Lo de abajo se reconstruyó de las transcripciones de este computador: sirve para mirar atrás, pero es menos confiable.'
+    : 'Sin datos: este repositorio todavía no tiene bitácora (llega con el cerebro 6.1). Para mirar atrás, genere el tablero con --transcripciones.', 'notice'));
+  const cuenta = arr => { const o = {}; arr.forEach(k => { if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  const bloq = hayBitacora ? sum(b.map(x => x.bloqueos_por_regla)) : sum([...cl, ...cp].map(x => x.bloqueos));
+  const asis = hayBitacora ? sum(b.map(x => x.sesiones_por_asistente)) : cuenta([...cl.map(() => 'claude-code'), ...cp.map(x => x.asistente)]);
+  const mods = hayBitacora ? sum(b.map(x => x.sesiones_por_modelo)) : cuenta([...cl, ...cp].map(x => (x.modelos || [])[0]));
+  const agts = hayBitacora ? sum(b.map(x => x.turnos_por_agente)) : cuenta([...cl.flatMap(x => x.agentes), ...cp.flatMap(x => [...x.subagentes, ...x.skills.map(k => '/' + k)])]);
+  const etiqueta = t => reconstruido ? t + ' (reconstruido)' : t;
+  co.append(el('h3', etiqueta('Bloqueos por regla')), bars(bloq, reconstruido || hayBitacora ? 'Ningún bloqueo.' : 'No disponible.'));
+  co.append(el('h3', etiqueta('Sesiones por asistente')), bars(asis, 'No disponible.'));
+  co.append(el('h3', etiqueta('Sesiones por modelo')), bars(mods, 'No disponible.'));
+  co.append(el('h3', etiqueta(hayBitacora ? 'Turnos por agente' : 'Sesiones por agente, subagente o skill')), bars(agts, 'No disponible.'));
+  if (hayBitacora) {
+    const pv = b.reduce((a, x) => a + x.pruebas.verde, 0), pr = b.reduce((a, x) => a + x.pruebas.rojo, 0);
+    const corr = b.reduce((a, x) => a + x.correcciones_al_agente, 0), mins = b.reduce((a, x) => a + x.minutos_perdidos, 0);
+    co.append(el('h3', 'Retrabajo y costo'), table(['Pruebas en verde / rojo', 'Correcciones al agente', 'Minutos perdidos en fallas'], [[`${pv} / ${pr}`, corr, mins]]));
+  } else if (reconstruido) {
+    const rojo = cl.reduce((a, x) => a + x.pruebas_rojo, 0), usd = cl.reduce((a, x) => a + (x.costo_usd || 0), 0), prem = cp.reduce((a, x) => a + (x.solicitudes_premium || 0), 0);
+    const fall = [...cl.map(x => x.errores || 0), ...cp.map(x => x.fallidas || 0)].reduce((a, v) => a + v, 0);
+    co.append(el('h3', 'Retrabajo y costo (reconstruido)'), table(['Pruebas en rojo (hook)', 'Herramientas que fallaron', 'Costo Claude', 'Premium Copilot', 'Correcciones al agente'],
+      [[rojo, fall, 'US$ ' + usd.toFixed(2), prem, 'no disponible (se anota con registrar_evento)']]));
+  }
+
+  // Commits
+  const lista = (D.commits.lista || []).slice();
+  const porDia = {}; lista.forEach(c => { const d = c.fecha.slice(0, 10); porDia[d] = (porDia[d] || 0) + 1; });
+  $('ritmo').append(bars(Object.fromEntries(Object.entries(porDia).sort()), 'Sin commits.'));
+  if (D.commits.mediana_dias_entre_commits !== null) $('commits').append(el('p', `Mediana entre commits: ${dur(D.commits.mediana_dias_entre_commits)}. Es ritmo de actividad, no productividad.`, 'hint'));
+  $('commits').append(lista.length ? table(['Fecha', 'Desde el anterior', 'Commit', 'Qué cambió', 'Asistido por'],
+    lista.map(c => [hora(c.fecha), dur(c.dias_desde_anterior), el('span', c.commit, 'mono'), c.titulo, c.asistido_por ? c.asistido_por : el('span', 'sin dato', 'warn')])) : el('p', 'Sin commits.', 'hint'));
+
+  // Copilot en git
+  const cg = D.copilot_en_git;
+  if (cg && cg.disponible) {
+    $('trans-sec').hidden = false; const tr = $('trans');
+    tr.append(el('h3', `Copilot (agent host) · ${cg.sesiones.length} sesión(es) · huella en git (refs/agents)`));
+    cg.sesiones.forEach(x => {
+      tr.append(el('p', `${x.sesion}: ${x.turnos} turno(s) entre ${x.inicio.replace('T', ' ').slice(0, 16)} y ${x.fin.replace('T', ' ').slice(11, 16)} (${x.duracion_min} min de reloj) · ${x.archivos_tocados} archivo(s) tocados`, 'hint'));
+      const w = el('div', null, 'wrap'); tr.append(w);
+      w.append(table(['Turno', 'Terminó', 'Min. desde el anterior', 'Archivos', 'Código', 'Pruebas', 'Artefactos', 'Caso'],
+        x.detalle.map(t => [t.turno, t.fin.replace('T', ' ').slice(11, 16), t.minutos_desde_anterior, t.archivos, t.codigo, t.pruebas, t.artefactos.join(', ') || '—', t.casos.join(', ') || '—'])));
+    });
+  }
+
+  // Transcripciones
+  if (D.transcripciones) {
+    $('trans-sec').hidden = false; const tr = $('trans'), cl = D.transcripciones.claude, cp = D.transcripciones.copilot;
+    if (cl.disponible) {
+      tr.append(el('h3', `Claude Code · ${cl.sesiones.length} sesión(es) · ${cl.llamadas_unicas} llamadas únicas a herramientas · ${cl.activo_total_min} min activos · US$ ${cl.costo_total_usd}`));
+      if (cl.apariciones_de_llamadas > cl.llamadas_unicas) tr.append(el('p', `Las transcripciones repiten historial: ${cl.apariciones_de_llamadas} apariciones para ${cl.llamadas_unicas} llamadas reales. Se cuentan las únicas.`, 'hint'));
+      const w = el('div', null, 'wrap'); tr.append(w); w.append(table(['Sesión', 'Inicio', 'Min. activos', 'Rama → caso', 'Modelo', 'Agente', 'Pedidos', 'Llamadas', 'Bloqueos', 'Pruebas en rojo', 'Costo US$'],
+        cl.sesiones.map(x => [x.sesion, fmt(x.inicio), nd(x.activo_min), (x.rama || '—') + (x.caso ? ' → ' + x.caso : ''), x.modelos.join(', ') || '—', x.agentes.join(', ') || '—', x.pedidos, x.llamadas,
+          Object.entries(x.bloqueos).map(([k, v]) => `${k}: ${v}`).join(', ') || '0', x.pruebas_rojo, x.costo_usd === null ? '—' : x.costo_usd])));
+      tr.append(el('h3', 'Herramientas más usadas (Claude)'), bars(Object.fromEntries(Object.entries(sum(cl.sesiones.map(x => x.herramientas))).sort((a, b) => b[1] - a[1]).slice(0, 10)), ''));
+      tr.append(el('h3', 'Bloqueos por regla (Claude)'), bars(sum(cl.sesiones.map(x => x.bloqueos)), 'Ningún bloqueo en las transcripciones.'));
+    } else tr.append(el('p', 'Claude Code: ' + cl.motivo, 'hint'));
+    if (cp.disponible) {
+      tr.append(el('h3', `Copilot · ${cp.sesiones.length} sesión(es) (session-state)`));
+      const w2 = el('div', null, 'wrap'); tr.append(w2);
+      w2.append(table(['Sesión', 'Inicio', 'Min. activos', 'Rama → caso', 'Modelo', 'Pedidos', 'Turnos', 'Llamadas (fallidas)', 'Hooks', 'Bloqueos', 'Permisos', 'Subagentes / skills', 'Cancelados', 'Premium', 'Tokens entrada / salida'],
+        cp.sesiones.map(x => [x.sesion, fmt(x.inicio), nd(x.activo_min), (x.rama || '—') + (x.caso ? ' → ' + x.caso : ''), x.modelos.join(', ') || '—', x.pedidos, x.turnos, `${x.llamadas} (${x.fallidas})`, x.hooks,
+          Object.entries(x.bloqueos).map(([k, v]) => `${k}: ${v}`).join(', ') || '0', `${x.permisos_aprobados} aprobados${x.permisos_otros ? ', ' + x.permisos_otros + ' cancelados' : ''}`,
+          [...x.subagentes, ...x.skills.map(k => '/' + k)].join(', ') || '—', x.cancelados_por_persona, nd(x.solicitudes_premium), x.tokens_entrada ? `${(x.tokens_entrada / 1e6).toFixed(2)} M / ${(x.tokens_salida / 1e3).toFixed(1)} k` : '—'])));
+      tr.append(el('h3', 'Herramientas más usadas (Copilot)'), bars(Object.fromEntries(Object.entries(sum(cp.sesiones.map(x => x.herramientas))).sort((a, b) => b[1] - a[1]).slice(0, 10)), ''));
+    } else tr.append(el('p', 'Copilot: ' + cp.motivo, 'hint'));
+    tr.append(el('p', 'Claude: «min. activos» suma lo que tardó el asistente en cada turno (turn_duration), no el tiempo de la persona; el costo es el que registra Claude Code. Copilot: «min. activos» es el tiempo de las llamadas al modelo y «premium» las solicitudes premium que consumió. La rama dice el caso solo si el trabajo se hizo en la rama del caso. Una sesión no se atribuye a una persona.', 'hint'));
+  }
+
+  // PRs
+  $('prs').append(D.pull_requests.length ? table(['#', 'Título', 'Caso', 'Tipo', 'Primer commit', 'Codificando (1er commit → PR)', 'Abierto', 'En revisión (PR → merge)', 'CI fallidas / corridas'],
+    D.pull_requests.map(p => [p.numero, p.titulo, p.caso || '—', p.tipo_trabajo, fmt(p.primer_commit), dur(p.dias_codificando), fmt(p.abierto), p.fusionado ? dur(p.dias_abierto_a_merge) : 'abierto', p.ci_corridas === null ? 'no disponible' : `${p.ci_fallidas} / ${p.ci_corridas}`]))
+    : el('p', 'No disponible: ' + (D.datos_faltantes_generales.find(x => x.includes('GitHub')) || 'sin pull requests.'), 'hint'));
+
+  // Faltan
+  const fa = $('faltan'); $('nfaltan').textContent = faltan + ' PENDIENTES';
+  if (D.datos_faltantes_generales.length) { fa.append(el('h3', 'Del repositorio')); const u = el('ul', null, 'falta'); D.datos_faltantes_generales.forEach(t => u.append(el('li', t))); fa.append(u); }
+  D.casos.forEach(c => { if (!c.datos_faltantes.length) return; fa.append(el('h3', c.caso)); const u = el('ul', null, 'falta'); c.datos_faltantes.forEach(t => u.append(el('li', t))); fa.append(u); });
+  if (!faltan) fa.append(el('p', 'Nada pendiente: el ciclo registra lo necesario para medir.', 'ok'));
+
+  // Laboratorio
+  if (D.laboratorio) {
+    $('lab-sec').hidden = false;
+    $('lab').append(table(['Tipo de trabajo', 'Casos con IA', 'Casos sin IA', 'Mediana con IA (días)', 'Mediana sin IA (días)', 'Escapados con / sin IA', 'Lectura'],
+      D.laboratorio.map(f => [f.tipo_trabajo, f.n_con_ia, f.n_sin_ia, f.mediana_con_ia, f.mediana_sin_ia, `${f.escapados_con_ia} / ${f.escapados_sin_ia}`, el('strong', f.lectura + ' (sintético)', 'warn')])));
+  }
+}
+if (D) render(); else document.querySelector('main').append(el('p', 'Sin datos: genere el tablero con python herramientas/metricas_sdlc.py', 'notice'));
+</script>
+</body>
+</html>

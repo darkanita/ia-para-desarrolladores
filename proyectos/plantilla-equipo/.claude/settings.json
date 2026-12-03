@@ -36,6 +36,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -m herramientas.hooks.registrar_sesion --evento sesion_inicio",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

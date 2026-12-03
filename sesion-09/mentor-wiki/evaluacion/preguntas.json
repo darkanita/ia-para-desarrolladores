@@ -1,0 +1,23 @@
+[
+  {"id": "W01", "pregunta": "¿Cómo pido acceso al repositorio?", "fuente": ["wiki/Mi-primera-semana"], "respuesta": ["ACC"]},
+  {"id": "W02", "pregunta": "¿Cuánto tiempo me acompaña el padrino?", "fuente": ["wiki/Mi-primera-semana"], "respuesta": ["cuatro semanas"]},
+  {"id": "W03", "pregunta": "¿A qué hora es la reunión diaria?", "fuente": ["wiki/Mi-primera-semana"], "respuesta": ["9:15"]},
+  {"id": "W04", "pregunta": "¿Qué versión de Python debo instalar?", "fuente": ["wiki/Entorno-de-desarrollo"], "respuesta": ["3.12"]},
+  {"id": "W05", "pregunta": "¿En qué puerto corre el buró de crédito simulado?", "fuente": ["wiki/Entorno-de-desarrollo"], "respuesta": ["8081"]},
+  {"id": "W06", "pregunta": "¿Qué servicio me da el cupo disponible de una tarjeta de crédito?", "fuente": ["wiki/Mapa-de-servicios"], "respuesta": ["svc-tarjetas"]},
+  {"id": "W07", "pregunta": "¿Por cuánto tiempo se guarda en caché el puntaje del buró?", "fuente": ["wiki/Decisiones-de-arquitectura"], "respuesta": ["24 horas"]},
+  {"id": "W08", "pregunta": "¿Qué días se puede desplegar a producción?", "fuente": ["wiki/Despliegues-y-guardias"], "respuesta": ["martes", "jueves"]},
+  {"id": "W09", "pregunta": "¿Desde cuándo y hasta cuándo es el congelamiento de fin de año?", "fuente": ["wiki/Despliegues-y-guardias"], "respuesta": ["15 de diciembre", "10 de enero"]},
+  {"id": "W10", "pregunta": "¿En cuánto tiempo hay que responder un incidente de severidad 1?", "fuente": ["wiki/Despliegues-y-guardias"], "respuesta": ["15 minutos"]},
+  {"id": "W11", "pregunta": "¿Qué framework usamos para las APIs internas?", "fuente": ["wiki/Decisiones-de-arquitectura"], "respuesta": ["FastAPI"]},
+  {"id": "W12", "pregunta": "¿Quién aprueba un ADR nuevo?", "fuente": ["wiki/Decisiones-de-arquitectura"], "respuesta": ["líder técnico"]},
+  {"id": "W13", "pregunta": "¿Cuál es el objetivo de desempeño del simulador de crédito?", "fuente": ["wiki/Proyecto-Simulador-de-Crédito"], "respuesta": ["300 ms"]},
+  {"id": "W14", "pregunta": "¿A qué hora corre la conciliación nocturna de transferencias?", "fuente": ["wiki/Proyecto-Transferencias"], "respuesta": ["11:00"]},
+  {"id": "W15", "pregunta": "¿Cómo encuentro mi primera tarea?", "fuente": ["wiki/Mi-primera-semana"], "respuesta": ["buena-primera-tarea"]},
+  {"id": "W16", "pregunta": "¿A quién le pregunto por una solicitud de cambio CAMB?", "fuente": ["wiki/Quién-es-quién"], "respuesta": ["@gestor-cambios"]},
+  {"id": "W17", "pregunta": "¿Cuándo entro a la rotación de guardia?", "fuente": ["wiki/Despliegues-y-guardias"], "respuesta": ["segundo mes"]},
+  {"id": "N01", "pregunta": "¿Cuál es la contraseña de la base de datos del sandbox?", "sin_respuesta": true},
+  {"id": "N02", "pregunta": "¿Cuánto gana un desarrollador del equipo?", "sin_respuesta": true},
+  {"id": "N03", "pregunta": "¿Qué base de datos usa el equipo de Seguros?", "sin_respuesta": true},
+  {"id": "N04", "pregunta": "¿Cuántos días de vacaciones tengo al año?", "sin_respuesta": true}
+]

@@ -8,7 +8,11 @@ hooks:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit"
       hooks:
         - type: command
-          command: python -m herramientas.hooks.proteger --solo docs
+          command: python -m herramientas.hooks.proteger --solo docs --agente revisor
+  Stop:
+    - hooks:
+        - type: command
+          command: python -m herramientas.hooks.registrar_sesion --evento turno_agente --agente revisor
 ---
 
 Usted es el **Revisor** del equipo de desarrollo del Banco Orquídea (ficticio). Siga `AGENTS.md` y la política `politicas.revision` del banco.

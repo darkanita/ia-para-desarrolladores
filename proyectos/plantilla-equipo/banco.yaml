@@ -10,7 +10,7 @@ banco:
 # El cerebro del equipo (este repositorio de reglas, agentes, skills y hooks) tiene versión (sesión 8).
 cerebro:
   nombre: cerebro-equipo
-  version: "6.0.0"            # semver: mayor si rompe la forma de trabajar, menor si suma una pieza, parche si corrige
+  version: "6.1.0"            # semver: mayor si rompe la forma de trabajar, menor si suma una pieza, parche si corrige
   dueno: "Líder técnico del equipo"
   cambios: CHANGELOG.md
 
@@ -190,6 +190,18 @@ politicas:
       - "No cambie el valor esperado de una prueba existente para que pase. Si la prueba está mal, deténgase y pregunte."
       - "Al terminar, toda la suite en verde y la regla de capas en OK."
       - "El commit de la corrección dice la causa raíz y la regla afectada (RN-xx)."
+  metricas:
+    resumen: "El equipo mide si el AI SDLC mejora o empeora su trabajo, con datos registrados en el momento, y nunca evalúa personas con ellos."
+    reglas:
+      - "Lo que se mide lo registra la máquina en el momento: la bitácora de cada caso (docs/sdlc/<caso>/bitacora.jsonl) la escriben los hooks; nadie la edita a mano."
+      - "La bitácora guarda caso, tipo de trabajo, etapa, evento, asistente, modelo y agente. Nunca prompts, código, contenidos, rutas de secretos ni nombres de personas."
+      - "Cada artefacto aprobado lleva 'Aprobado el' con la fecha; cada intent.md lleva 'Tipo de trabajo' (historia, feature o bug)."
+      - "Los commits terminan con la línea 'Asistido-por: <asistente y modelo, o ninguno>'."
+      - "Las métricas se reportan por equipo y por tipo de trabajo, con medianas; nunca por persona ni como ranking."
+      - "Con menos de 8 casos por grupo, el informe dice 'no concluyente'; sin datos dice 'no disponible', nunca cero."
+      - "Velocidad siempre junto a calidad: un caso más rápido con más defectos escapados o más retrabajo no es una mejora."
+      - "Se compara contra una línea base: la histórica de la empresa medida con la misma definición, o la que el equipo construye desde hoy (incluidos los casos sin IA)."
+      - "Se publica también lo que sale mal: una etapa que empeora con IA es un hallazgo, no algo que se esconde."
 
 catalogo_servicios:
   - nombre: svc-clientes

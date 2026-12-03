@@ -8,6 +8,7 @@ Uso (desde la carpeta del curso, con el entorno activo):
     python proyectos/nivelar_clase.py ../demo-clase --sesion 6     # crea demo-clase
     python proyectos/nivelar_clase.py ../demo-clase --sesion 7     # lo pone al día y agrega lo de la sesión 7
     python proyectos/nivelar_clase.py ../demo-clase --sesion 8     # la versión 6 del cerebro, en una rama
+    python proyectos/nivelar_clase.py ../demo-clase --sesion 9     # la versión 6.1 (medición del ciclo), en una rama
 
 Si demo-clase ya existe (lo creó en la sesión 6), --sesion 7 no lo borra: pasa a main, trae lo que haya
 fusionado en GitHub, actualiza el agente del equipo a la versión nueva y agrega el commit del compañero
@@ -16,6 +17,9 @@ de la sesión 7. Su trabajo de la sesión 6 (ramas, pruebas, matriz) se queda.
 --sesion 8 no toca main: crea la rama documentacion/simulador-credito-consumo-cerebro-v6 con el agente
 del equipo en la versión 6 (el cambio del cerebro también entra por pull request) y, encima, la rama del
 compañero con la guía para los asesores y un commit que no cumple las convenciones ("update docs").
+
+--sesion 9 tampoco toca main: crea la rama documentacion/simulador-credito-consumo-cerebro-v6-1 con el
+cerebro 6.1 (bitácora del caso, hooks que la escriben y el tablero de métricas del AI SDLC).
 
 Después:
     cd ../demo-clase
@@ -154,6 +158,7 @@ def preparar_sesion_7(repo: Path) -> None:
 
 RAMA_V6 = "documentacion/simulador-credito-consumo-cerebro-v6"
 RAMA_GUIA = "documentacion/simulador-credito-consumo-guia-asesor"
+RAMA_V61 = "documentacion/simulador-credito-consumo-cerebro-v6-1"
 GUIA = """# Guía rápida del simulador para asesores
 
 1. Escriba el monto (entre 1.000.000 y 100.000.000), el plazo en meses (de 6 a 72) y la tasa E.A. vigente.
@@ -213,7 +218,17 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
         print("   main al día con GitHub." if r.returncode == 0 else
               "   (No pude traer main de GitHub; sigo con lo que hay en su computador.)")
 
-    if sesion >= 8:
+    if sesion >= 9:
+        if not (destino / ".github/workflows/equipo.yml").exists():
+            print("   Su main todavía no tiene el cerebro 6 de la sesión 8: no pasa nada, la rama del 6.1 lo trae completo.")
+            print("   Si quedó abierto el pull request del cerebro v6, ciérrelo sin fusionar: el del 6.1 lo reemplaza.")
+        if existe_rama(destino, RAMA_V61):
+            print(f"   La rama {RAMA_V61} ya existe: sigo en ella.")
+            git(destino, "switch", "-q", RAMA_V61)
+        else:
+            git(destino, "switch", "-q", "-c", RAMA_V61)
+            print(f"   El cerebro 6.1 va en la rama {RAMA_V61} (main no se toca).")
+    elif sesion >= 8:
         estado = seguridad_corregida(destino)
         if estado is False:
             print("   AVISO: su main todavía tiene el adaptador inseguro de la sesión 7 (token, eval o .env).")
@@ -246,7 +261,7 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
     if sesion == 7:
         print("== Lo que deja el compañero antes de la demo")
         preparar_sesion_7(destino)
-    if sesion >= 8:
+    if sesion == 8:
         print("== Lo que deja el compañero antes de la demo")
         preparar_sesion_8(destino)
 
@@ -256,7 +271,10 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
     print(f'  cd "{destino}"')
     print("  python -m pytest -q")
     print("  python herramientas/verificar_equipo.py")
-    if sesion >= 8:
+    if sesion >= 9:
+        print(f"  git push -u origin {RAMA_V61}")
+        print("  python herramientas/metricas_sdlc.py --laboratorio    # el tablero, en metricas/tablero.html")
+    elif sesion >= 8:
         print(f"  git push -u origin {RAMA_V6}")
         print(f"  git push -u origin {RAMA_GUIA}")
     else:
@@ -267,7 +285,7 @@ def actualizar_existente(destino: Path, sesion: int) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("destino", type=Path)
-    p.add_argument("--sesion", type=int, default=6, choices=[6, 7, 8])
+    p.add_argument("--sesion", type=int, default=6, choices=[6, 7, 8, 9])
     a = p.parse_args()
     destino = a.destino.expanduser().resolve()
     if destino.exists() and any(destino.iterdir()):
@@ -301,7 +319,7 @@ def main() -> int:
     if a.sesion >= 8:
         # Repositorio nuevo: main ya nace con el cerebro en la versión 6; solo falta la rama del compañero.
         preparar_sesion_8(destino)
-        print("   Su main ya trae el cerebro en la versión 6: en la clase, salte el pull request del cerebro.")
+        print("   Su main ya trae el cerebro en la versión más reciente: en la clase, salte los pull requests del cerebro.")
 
     print(f"Repositorio de la clase listo en {destino} (sesión {a.sesion}).")
     print(git(destino, "log", "--oneline", "-5"))
