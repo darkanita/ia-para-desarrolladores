@@ -154,6 +154,8 @@ Los artefactos quedan en `agente-sdlc/salida/consulta-cupo/`, con su `bitacora.j
 
 ### 3.1 Conversar con el mentor
 
+**Atajo (Windows):** `powershell -ExecutionPolicy Bypass -File .\mentor-wiki\mentor.ps1` crea el entorno, instala, le pide la llave, la prueba y abre el chat. Con `-Evaluar` corre la evaluación. En macOS o Git Bash: `bash mentor-wiki/mentor.sh`.
+
 ```bash
 cd <curso>/sesion-09/mentor-wiki      # con el mismo entorno (.venv) activo
 python -m mentor --wiki https://github.com/darkanita/ia-para-desarrolladores.wiki.git
