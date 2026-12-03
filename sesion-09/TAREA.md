@@ -105,13 +105,18 @@ cp .env.example .env                 # PowerShell: copy .env.example .env
 
 Si PowerShell no deja activar (*running scripts is disabled*): `Set-ExecutionPolicy -Scope Process Bypass` y otra vez `.venv\Scripts\Activate.ps1`. El prompt debe empezar con `(.venv)`. **Cada terminal nueva:** active otra vez el entorno antes de `python -m agente_sdlc` o `python -m mentor`.
 
-Abra `.env` en VS Code y pegue su llave en `GROQ_API_KEY=`. El archivo `.env` está en `.gitignore`: la llave nunca se sube (es lo mismo que corregimos en la sesión 7). Si no tiene llave: [console.groq.com](https://console.groq.com) → *API Keys* → *Create API Key*.
+Abra `.env` en VS Code y pegue **una** llave:
+
+- **Groq (gratis):** su llave de console.groq.com en `GROQ_API_KEY=`.
+- **OpenAI:** si no pudo crear la cuenta de Groq, la docente comparte una llave de OpenAI para la clase: péguela en `OPENAI_API_KEY=` y deje `GROQ_API_KEY=` vacío. Es una llave compartida: no la copie en otro lugar, no la suba a git y no la use fuera de la clase; se revoca al terminar.
+
+ El archivo `.env` está en `.gitignore`: la llave nunca se sube (es lo mismo que corregimos en la sesión 7). Si no tiene llave: [console.groq.com](https://console.groq.com) → *API Keys* → *Create API Key*.
 
 ```bash
 python -m agente_sdlc.probar_groq
 ```
 
-Debe responder y decir `El modelo pidió la tool: sumar … → OK`. La **excepción documentada** está en `requirements.txt`: así se pide una dependencia nueva en un equipo, y por eso vive en un entorno aparte.
+Debe decir qué proveedor usa (`groq` u `openai`), responder y decir `El modelo pidió la tool: sumar … → OK`. Con OpenAI no hay esperas por cuota: el ciclo va mucho más rápido. La **excepción documentada** está en `requirements.txt`: así se pide una dependencia nueva en un equipo, y por eso vive en un entorno aparte.
 
 ### 2.2 Correr el ciclo con usted en el loop
 

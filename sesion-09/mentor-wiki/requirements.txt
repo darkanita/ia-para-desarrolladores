@@ -1,3 +1,4 @@
 # Mentor de la sesión 9 (excepción documentada a convenciones.dependencias_aprobadas: solo para este laboratorio)
 langgraph>=1.0
 langchain-groq>=1.0
+langchain-openai>=1.0

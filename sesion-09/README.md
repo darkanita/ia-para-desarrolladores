@@ -29,7 +29,7 @@ En clase todos trabajan en **`demo-clase`** y en las carpetas [`agente-sdlc/`](a
 
 ## Antes de la clase
 1. En la carpeta del curso: `git pull` (si dice que perdería cambios: `git stash` y otra vez `git pull`).
-2. Cree su cuenta gratis en **[console.groq.com](https://console.groq.com)** (con GitHub o Google, sin tarjeta) y una **API key** en *API Keys*. Guárdela: solo se muestra una vez. Si no alcanza, se hace en clase.
+2. Cree su cuenta gratis en **[console.groq.com](https://console.groq.com)** (con GitHub o Google, sin tarjeta) y una **API key** en *API Keys*. Guárdela: solo se muestra una vez. Si no puede crear la cuenta, en clase la docente comparte una llave de **OpenAI** (`OPENAI_API_KEY` en `.env`).
 3. Si no terminó los pasos de la sesión 8, no importa: el pull request del cerebro 6.1 trae también la versión 6.
 
 ## Práctica en clase y tarea

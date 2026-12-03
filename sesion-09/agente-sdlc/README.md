@@ -10,7 +10,7 @@ El ciclo AI SDLC del curso (intent → spec → plan → revisión) hecho por un
 
 ```bash
 # una vez, en sesion-09: python -m venv .venv · actívelo · python -m pip install -r agente-sdlc/requirements.txt
-cp .env.example .env                      # pegue GROQ_API_KEY
+cp .env.example .env                      # pegue GROQ_API_KEY u OPENAI_API_KEY
 python -m agente_sdlc.probar_groq         # prueba de humo
 python -m agente_sdlc --repo <demo-clase> --caso consulta-cupo --persona "Su nombre" "<la necesidad>"
 python -m pytest -q                       # pruebas sin red, con un modelo falso
